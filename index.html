@@ -51,7 +51,7 @@
           <a class="button button-primary" href="#discover">서버 둘러보기 <span>↘</span></a>
           <button class="button button-quiet" id="heroRegister">내 서버 등록하기 <span>＋</span></button>
         </div>
-        <div class="hero-footnote"><span class="footnote-mark">↳</span> 등록 정보는 검토 후 공개됩니다.</div>
+        <div class="hero-footnote"><span class="footnote-mark">↳</span> 등록 즉시 공개됩니다.</div>
       </div>
       <div class="hero-art" aria-label="홍보넷 서버 탐색 그래픽">
         <div class="art-orbit orbit-one"></div>
@@ -105,11 +105,11 @@
       <div class="manifesto-top"><span>02 / HOW HONGBONET WORKS</span><span>FROM LISTING TO CONNECTION</span></div>
       <div class="manifesto-content">
         <div class="manifesto-title"><span class="tiny-label">홍보넷이 하는 일</span><h2>서버를 올리는 것에서<br>끝나지 않도록.</h2></div>
-        <div class="manifesto-text"><p>홍보넷은 디스코드 서버를 모아두는 목록이자, 서로 다른 커뮤니티가 새로운 사람을 만나는 연결점입니다.</p><p>서버 관리자가 직접 정보를 등록하면 운영진이 내용을 확인합니다. 공개된 서버는 검색과 카테고리에서 발견될 수 있고, 홍보 채널을 선택한 서버끼리는 서로의 커뮤니티를 소개할 수 있습니다.</p><a href="#register" class="inline-link" id="manifestoRegister">내 서버 등록하기 <span>↗</span></a></div>
+        <div class="manifesto-text"><p>홍보넷은 디스코드 서버를 모아두는 목록이자, 서로 다른 커뮤니티가 새로운 사람을 만나는 연결점입니다.</p><p>서버 관리자가 직접 정보를 등록하면 바로 공개됩니다. 공개된 서버는 검색과 카테고리에서 발견될 수 있고, 홍보 채널을 선택한 서버끼리는 서로의 커뮤니티를 소개할 수 있습니다.</p><a href="#register" class="inline-link" id="manifestoRegister">내 서버 등록하기 <span>↗</span></a></div>
       </div>
       <div class="steps">
         <article class="step"><span class="step-no">01</span><div class="step-icon">＋</div><h3>직접 등록</h3><p>Discord 계정으로 로그인하고 관리 권한이 있는 서버를 선택해 정보를 작성합니다.</p><span class="step-arrow">↗</span></article>
-        <article class="step"><span class="step-no">02</span><div class="step-icon">⌕</div><h3>검토 후 공개</h3><p>등록 정보가 운영 기준에 맞는지 확인한 뒤 서버 목록에 공개합니다.</p><span class="step-arrow">↗</span></article>
+        <article class="step"><span class="step-no">02</span><div class="step-icon">↗</div><h3>즉시 공개</h3><p>등록을 마치면 서버 목록에 바로 표시됩니다.</p><span class="step-arrow">↗</span></article>
         <article class="step"><span class="step-no">03</span><div class="step-icon">↗</div><h3>서로 알리기</h3><p>홍보 채널을 직접 설정한 서버는 다른 참여 서버를 소개받을 수 있습니다.</p><span class="step-arrow">↗</span></article>
       </div>
     </section>
@@ -124,11 +124,7 @@
       <div class="section-kicker"><span>03</span> YOUR SPACE</div>
       <div class="my-heading"><h2>내 서버 관리</h2><p>등록한 서버의 공개 상태와 홍보 설정을 확인할 수 있습니다.</p></div>
       <div class="account-panel" id="accountPanel">
-        <div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 검토 상태를 확인할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>
-      </div>
-      <div class="admin-panel hidden" id="adminPanel">
-        <div class="admin-heading"><div><span class="tiny-label">HONG BONET CONTROL</span><h3>등록 검토</h3></div><span class="admin-count" id="pendingCount">0 대기</span></div>
-        <div id="adminQueue" class="admin-queue"></div>
+        <div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>
       </div>
     </section>
   </main>
@@ -141,7 +137,7 @@
   <div class="modal-backdrop hidden" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
     <div class="modal modal-wide">
       <div class="modal-head"><div><span class="tiny-label">SERVER REGISTRATION</span><h2 id="registerTitle">서버 등록</h2></div><button class="modal-close" data-close="registerModal" aria-label="닫기">×</button></div>
-      <div class="modal-intro">운영 중인 서버를 직접 등록하세요. 등록 정보는 검토가 끝난 뒤 공개됩니다.</div>
+      <div class="modal-intro">운영 중인 서버를 직접 등록하세요. 등록 정보는 등록 즉시 공개됩니다.</div>
       <div id="registerLoginGate" class="login-gate"><div class="gate-symbol">H</div><h3>Discord 로그인이 필요합니다.</h3><p>서버 소유자 또는 관리자 권한이 있는 계정으로 로그인해야 합니다.</p><button class="button button-primary" id="registerLogin">Discord로 계속하기 ↗</button></div>
       <form id="registerForm" class="registration-form hidden">
         <div class="form-section-title"><span>01</span> 등록할 서버</div>
@@ -165,6 +161,19 @@
 
   <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
     <div class="modal detail-modal"><button class="modal-close detail-close" data-close="detailModal" aria-label="닫기">×</button><div id="detailContent"></div></div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="modal">
+      <div class="modal-head"><div><span class="tiny-label">SERVER REPORT</span><h2 id="reportTitle">서버 신고하기</h2></div><button class="modal-close" data-close="reportModal" aria-label="닫기">×</button></div>
+      <div class="modal-intro">신고 내용은 TEND GROUP 운영팀에 전달됩니다. 사실에 근거해 작성해 주세요.</div>
+      <form id="reportForm" class="registration-form">
+        <label class="field-label">신고 사유<select id="reportReason" required><option value="">사유 선택</option><option>허위 정보</option><option>사기·피싱</option><option>불법·유해 콘텐츠</option><option>광고·도배</option><option>기타</option></select></label>
+        <label class="field-label">상세 내용 <span>선택 · 최대 1,500자</span><textarea id="reportDetails" maxlength="1500" rows="5" placeholder="문제가 되는 내용이나 신고 이유를 적어 주세요."></textarea></label>
+        <div class="form-error" id="reportError" role="alert"></div>
+        <button class="button button-primary submit-button" type="submit" id="reportSubmit">신고 접수 <span>↗</span></button>
+      </form>
+    </div>
   </div>
   <div class="toast" id="toast" role="status"></div>
 </body>
