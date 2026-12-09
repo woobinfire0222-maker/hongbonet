@@ -12,7 +12,17 @@ function status(active,title,detail){const e=$("#subscriptionStatus");e.classLis
 async function load(){status(false,"상태 확인 중","저장된 수신 설정을 확인하고 있습니다.");const {data,error}=await db.from("hongbonet_ad_subscriptions").select("is_subscribed,withdrawn_at").eq("user_id",user.id).maybeSingle();if(error){status(false,"상태를 확인할 수 없습니다","잠시 후 새로고침해 주세요.");say("수신 상태를 불러오지 못했습니다.",true);return;}const active=!!data?.is_subscribed;status(active,active?"광고 수신 중":"광고 수신 차단 상태",active?"현재 광고 DM 수신이 활성화되어 있습니다.":"이 계정은 광고 발송 대상이 아닙니다.");}
 async function signedIn(session){user=session.user;providerToken=session.provider_token||null;discord=discordId(user);$("#adsAuthState").classList.add("hidden");$("#adsLogin").classList.add("hidden");$("#adsSignedIn").classList.remove("hidden");$("#adsName").textContent=name(user);$("#adsDiscordId").textContent=discord?"Discord ID · "+discord:"Discord 계정 식별자를 확인할 수 없습니다.";$("#adsAvatar").src=avatar(user)||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";say("");if(!discord||!providerToken){status(false,"Discord 계정 확인 실패","다시 Discord 로그인해 주세요.");say("Discord 계정 인증 정보를 확인할 수 없습니다. 다시 로그인해 주세요.",true);return;}await load();}
 async function login(){const {error}=await db.auth.signInWithOAuth({provider:"discord",options:{scopes:"identify",redirectTo:location.origin+location.pathname}});if(error)say("Discord 로그인에 실패했습니다: "+error.message,true);}
-async function consent(){if(!user||!discord||!providerToken)return;const button=$("#adsConsent");button.disabled=true;button.textContent="동의 저장 중…";const {data,error}=await db.functions.invoke("hongbonet-ad-consent",{body:{action:"consented",terms_version:"2026-12-09"},headers:{"x-discord-provider-token":providerToken}});button.disabled=false;button.innerHTML='광고 다시 받기 <span>↗</span>';if(error||data?.error){say(data?.error||"동의를 저장하지 못했습니다. 다시 로그인한 뒤 시도해 주세요.",true);return;}say("광고 수신 동의가 저장되었습니다.");await load();}
+async function consent(){
+if(!user||!discord){say("먼저 Discord 로그인을 완료해 주세요.",true);return;}
+if(!providerToken){say("Discord 인증을 갱신해야 합니다. 다시 로그인 창을 엽니다.");await login();return;}
+const button=$("#adsConsent");button.disabled=true;button.textContent="동의 저장 중…";
+try{
+const {data,error}=await db.functions.invoke("hongbonet-ad-consent",{body:{action:"consented",terms_version:"2026-12-09"},headers:{"x-discord-provider-token":providerToken}});
+if(error||data?.error){say(data?.error||"동의를 저장하지 못했습니다. Discord 인증을 갱신한 뒤 다시 시도해 주세요.",true);return;}
+say("광고 수신 동의가 저장되었습니다.");await load();
+}catch(error){say(error?.message||"동의를 저장하지 못했습니다. 다시 시도해 주세요.",true);}
+finally{button.disabled=false;button.innerHTML='광고 다시 받기 <span>↗</span>';}
+}
 async function performWithdraw(){if(!user||!discord||!providerToken)return;const button=$("#adsWithdraw");button.disabled=true;button.textContent="차단 처리 중…";const {data,error}=await db.functions.invoke("hongbonet-ad-consent",{body:{action:"withdrawn",terms_version:"2026-12-09"},headers:{"x-discord-provider-token":providerToken}});button.disabled=false;button.innerHTML='광고 DM 수신 차단 <span>↗</span>';if(error||data?.error){say(data?.error||"차단을 저장하지 못했습니다. 다시 로그인한 뒤 시도해 주세요.",true);return;}say("광고 DM 수신이 차단되었습니다.");await load();}
 const bind=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);};
 bind("#adsLogin","click",login);
