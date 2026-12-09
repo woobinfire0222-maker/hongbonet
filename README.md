@@ -18,10 +18,16 @@
 
 GitHub Pages 배포 워크플로가 포함되어 있습니다.
 
-1. 저장소 Settings → Pages에서 Build and deployment의 Source를 **GitHub Actions**로 설정합니다. 현재 GitHub 연결 권한으로 Pages 사이트를 자동 생성할 수 없어 이 설정은 한 번 직접 켜야 합니다.
-2. 설정 후 Actions → Deploy Hongbonet to GitHub Pages → Run workflow를 한 번 실행합니다.
-3. 이후 기본 브랜치 `main`에 push하면 자동 배포됩니다.
-4. 기본 주소는 `https://woobinfire0222-maker.github.io/hongbonet/` 입니다.
+1. 저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 설정합니다.
+2. 같은 화면의 Custom domain에 `hongbonet.tendsite.shop`을 입력하고 Save를 누릅니다.
+3. 도메인 DNS 관리에서 아래 CNAME을 설정합니다.
+   - 유형: `CNAME`
+   - 이름: `hongbonet`
+   - 대상: `woobinfire0222-maker.github.io`
+4. 저장소 Actions에서 `Deploy Hongbonet to GitHub Pages`가 성공하는지 확인합니다. 이후 `main` 브랜치 push마다 자동 배포됩니다.
+5. 접속 주소: [https://hongbonet.tendsite.shop](https://hongbonet.tendsite.shop)
+
+GitHub Pages 설정과 DNS 레코드는 현재 연결된 GitHub 권한으로 변경할 수 없어 저장소 소유자가 한 번 직접 설정해야 합니다. 기존 TEND·MODU DNS 레코드는 변경하지 않습니다.
 
 ## Supabase / Discord 인증 설정
 
@@ -33,7 +39,7 @@ TEND와 MODU가 함께 사용하는 Supabase 프로젝트를 사용합니다. �
 - Supabase Authentication → URL Configuration → Redirect URLs에 아래 주소를 **추가**합니다.
 
 ```
-https://woobinfire0222-maker.github.io/hongbonet/**
+https://hongbonet.tendsite.shop/**
 ```
 
 TEND/MODU가 사용하는 기존 Site URL은 변경하지 마세요. 서비스별 `redirectTo`를 사용합니다. Discord Developer Portal의 기존 Supabase callback URL도 그대로 둡니다.
