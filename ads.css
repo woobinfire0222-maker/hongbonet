@@ -76,3 +76,11 @@
 .ads-human-dialog #adsHumanSkip{font-size:10px;flex:1.2}
 .ads-human-dialog #adsHumanVerify{flex:1}
 @media(max-width:600px){.ads-human-dialog{padding:26px 20px 21px;border-radius:19px}}
+
+/* Opt-out confirmation checklist */
+.ads-terms-list{max-height:min(52vh,470px);overflow:auto;padding-right:3px}
+.ads-term{cursor:pointer;transition:border-color .16s,background .16s}
+.ads-term:has(input:checked){border-color:#aeb2f0;background:#f5f5ff}
+.ads-term input{accent-color:#6269e8;width:18px;height:18px;flex:none;margin:2px 0 0;cursor:pointer}
+.ads-terms-progress{font-size:10px;color:#777c8d;text-align:right;margin:13px 0}
+.ads-terms-confirm:disabled{opacity:.35;cursor:not-allowed}
