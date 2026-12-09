@@ -45,6 +45,14 @@
 - 웹 설정 페이지에서도 동의와 철회를 할 수 있어야 하며, Discord 버튼과 웹페이지는 동일한 구독 상태를 사용한다.
 - 철회에는 사유나 추가 확인을 요구하지 않는다.
 
+### 수신 차단 저장 및 발송 제외 처리 (필수)
+- 안내 DM의 '수신 차단' 버튼을 누르면 누른 Discord 사용자 본인에게만 적용한다. 버튼을 누른 사용자의 Discord ID와 interaction 사용자 ID가 같은지 확인한다.
+- 차단 요청은 별도의 기존 구독 행이 없어도 성공해야 한다. hongbonet_ad_subscriptions에 user_id, discord_user_id, is_subscribed=false, withdrawn_at, terms_version, updated_at을 upsert해 차단 상태를 새로 만든다. 기존 동의 행이 있으면 같은 행을 false로 갱신한다.
+- 철회 이력은 hongbonet_ad_consent_logs에 action='withdrawn'으로 기록한다. 중복 클릭은 멱등하게 처리하고, 성공 응답을 누른 사용자에게 즉시 보여준다.
+- 웹페이지의 '광고 DM 수신 차단' 버튼도 hongbonet-ad-consent Edge Function의 action='withdrawn'을 호출하며, 봇의 DM 버튼과 같은 구독 레코드를 사용한다.
+- 광고 발송 대상 조회와 실제 DM 전송 직전에 is_subscribed=true인지 반드시 다시 확인한다. false이거나 레코드가 없거나 조회 오류가 발생하면 발송하지 않는다.
+- 차단 상태는 서버별이 아닌 Discord 사용자 계정 전체에 적용한다. 한 서버에서 차단한 사용자는 다른 서버를 통해서도 홍보넷 개인 광고 DM을 받지 않는다.
+
 ### 2시간 주기 광고 발송
 - 광고 발송 작업은 기본적으로 2시간마다 실행한다.
 - 각 회차에서 홍보넷에 등록된 승인·공개·광고 가능 서버 하나를 무작위 선정한다.
