@@ -157,7 +157,7 @@
       $("#userAvatar").src = avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
       await loadAccountArea();
     } else {
-      $("#accountPanel").innerHTML = '<div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 검토 상태를 확인할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>';
+      $("#accountPanel").innerHTML = '<div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>';
       
     }
   }
@@ -183,18 +183,6 @@
     }).join("") : '<div class="empty-account">아직 등록한 서버가 없습니다. 첫 서버를 등록해 보세요.</div>';
     $("#accountPanel").innerHTML = '<div class="account-top"><div class="account-profile">' + profile + '<div><strong>' + escapeHTML(currentDisplayName()) + '</strong><small>내 홍보넷 계정 · ' + state.myServers.length + '개 등록</small></div></div><div class="account-actions"><button class="id-copy" id="copyUserId">계정 ID 복사</button><button class="id-copy" id="logoutButton">로그아웃</button><button class="button button-primary button-small" id="accountRegister">＋ 서버 등록</button></div></div><div class="my-list">' + rows + '</div>';
   }
-  async function loadAdminQueue() {
-    const { data, error } = await supabase.from("hongbonet_servers").select(columns).in("status", ["pending","rejected"]).order("created_at", { ascending:true });
-    if (error) {
-      $("#adminQueue").innerHTML = '<p>검토 목록을 불러오지 못했습니다.</p>';
-      console.error(error);
-      return;
-    }
-    const list = data || [];
-    $("#pendingCount").textContent = list.length + "건 검토 필요";
-    $("#adminQueue").innerHTML = list.length ? list.map(server => '<article class="admin-item"><div class="my-list-avatar">' + escapeHTML((server.guild_name || "H").slice(0,1)) + '</div><div class="admin-item-main"><strong>' + escapeHTML(server.guild_name) + '</strong><p>' + escapeHTML(server.short_description) + '</p><small>' + escapeHTML(server.category) + ' · ' + new Date(server.created_at).toLocaleString("ko-KR") + '</small></div><div class="admin-item-actions"><button class="approve-btn" data-review-approve="' + server.id + '">승인</button><button class="reject-btn" data-review-reject="' + server.id + '">반려</button></div></article>').join("") : '<p class="empty-account">현재 공개 중 중인 서버가 없습니다.</p>';
-  }
-
   function openModal(id) { $("#" + id).classList.remove("hidden"); document.body.style.overflow = "hidden"; }
   function closeModal(id) { $("#" + id).classList.add("hidden"); document.body.style.overflow = ""; }
   function openRegisterModal(listing = null) {
@@ -359,25 +347,10 @@
     await loadAccountArea(); await loadPublicServers();
   }
   async function deleteServer(id) {
-    if (!confirm("공개 중 중인 등록 정보를 삭제할까요?")) return;
+    if (!confirm("홍보넷에서 이 서버 등록 정보를 삭제할까요?")) return;
     const { error } = await supabase.from("hongbonet_servers").delete().eq("id",id);
     if (error) { toast(error.message); return; }
     toast("등록 정보를 삭제했습니다."); await loadAccountArea();
-  }
-  async function reviewServer(id, approve) {
-    const note = approve ? null : (prompt("반려 사유를 입력하세요.") || "운영 기준에 맞지 않는 정보가 포함되어 있습니다.");
-    if (!approve && !note.trim()) return;
-    const payload = {
-      status: approve ? "approved" : "rejected",
-      is_public: !!approve,
-      review_note: note,
-      reviewed_at: new Date().toISOString(),
-      reviewed_by: state.user.id
-    };
-    const { error } = await supabase.from("hongbonet_servers").update(payload).eq("id",id);
-    if (error) { toast("검토 처리 실패: " + error.message); return; }
-    toast(approve ? "서버 등록을 승인했습니다." : "등록을 반려했습니다.");
-    await loadAdminQueue(); await loadPublicServers();
   }
   function openDetail(id) {
     const server = state.servers.find(item => item.id === id);
@@ -402,8 +375,6 @@
     if (target.dataset.bump) return bumpServer(target.dataset.bump);
     if (target.dataset.visibility) return toggleVisibility(target.dataset.visibility);
     if (target.dataset.delete) return deleteServer(target.dataset.delete);
-    if (target.dataset.reviewApprove) return reviewServer(target.dataset.reviewApprove,true);
-    if (target.dataset.reviewReject) return reviewServer(target.dataset.reviewReject,false);
     if (target.dataset.copyInvite) { await navigator.clipboard.writeText(target.dataset.copyInvite); return toast("초대 링크를 복사했습니다."); }
     if (target.dataset.reportServer) {
       if (!state.user) { toast("서버 신고는 Discord 로그인 후 이용할 수 있습니다."); return loginWithDiscord(); }
