@@ -53,9 +53,10 @@ Deno.serve(async (req: Request) => {
       },{onConflict:"user_id"});
       if (error) throw error;
     } else {
-      const {error} = await admin.from("hongbonet_ad_subscriptions").update({
-        is_subscribed:false, withdrawn_at:now, updated_at:now
-      }).eq("user_id",auth.user.id).eq("discord_user_id",String(discordUser.id));
+      const {error} = await admin.from("hongbonet_ad_subscriptions").upsert({
+        user_id:auth.user.id, discord_user_id:String(discordUser.id), is_subscribed:false,
+        withdrawn_at:now, terms_version:VERSION, updated_at:now
+      },{onConflict:"user_id"});
       if (error) throw error;
     }
     const {error:logError} = await admin.from("hongbonet_ad_consent_logs").insert({
