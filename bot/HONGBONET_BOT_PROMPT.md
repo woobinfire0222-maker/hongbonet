@@ -78,7 +78,7 @@ Discord Embed를 사용한다.
 - /홍보넷 광고상태
 - /홍보넷 광고설정
 
-광고 관리 진입점은 https://hongbonet.tendsite.shop/ads.html 하나로 통일한다. 개인 광고 수신 상태를 변경하거나 조회하는 Discord 명령어, 버튼 상호작용은 만들지 않는다.
+광고 설정 페이지는 https://hongbonet.tendsite.shop/ads.html 로 제공한다. 개인 광고 수신 상태를 변경하는 별도 Discord 슬래시 명령어는 만들지 않는다. 단, 서버 홍보 시작·신규 참여 시 발송되는 안내 DM 안의 '광고 받기' 및 '수신 차단' 버튼은 허용하며, 해당 버튼은 이용자가 직접 누른 선택만 기록한다.
 
 ## 5. 구독 데이터
 이미 적용된 테이블을 사용한다.
@@ -100,6 +100,8 @@ hongbonet_ad_consent_logs:
 - created_at
 
 봇은 기존 TEND의 안전한 서버 측 Supabase 연결로 활성 구독자를 조회한다. Service Role Key를 브라우저에 노출하지 않는다. Supabase Auth UUID와 Discord 사용자 ID를 혼동하지 않는다.
+
+안내 DM 중복 발송 방지를 위해 hongbonet_ad_notice_deliveries 테이블 또는 동등한 저장 구조를 사용한다. 최소 필드: guild_id, discord_user_id, notice_type(promotion_started 또는 member_joined), sent_at, delivery_status. (guild_id, discord_user_id, notice_type) 조합 또는 별도 이벤트 ID로 중복 발송을 방지한다. 서버 홍보가 시작될 때는 당시 구성원별 안내 발송 기록을 남기고, 신규 참여 이벤트는 해당 신규 사용자에게만 기록한다. 기존 수신 동의 테이블과 목적을 혼합하지 않는다.
 
 ## 6. 사이트 수신 관리
 웹페이지 https://hongbonet.tendsite.shop/ads.html 에서 다음 기능을 제공한다.
