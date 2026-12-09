@@ -77,7 +77,7 @@
       '<div class="card-cover">' + coverMarkup(server) + avatarMarkup(server) + '</div>' +
       '<div class="card-body"><div class="card-meta"><span class="card-category">' + escapeHTML(server.category) + '</span><span class="card-bump">' + escapeHTML(relativeTime(server.last_bump_at)) + '</span></div>' +
       '<h3>' + escapeHTML(server.guild_name) + '</h3><p class="card-description">' + escapeHTML(server.short_description) + '</p>' +
-      '<div class="card-tags">' + tags + '</div><div class="card-bottom"><span class="card-members">' + memberLabel + '</span><button class="card-open" data-open-detail="' + escapeHTML(server.id) + '">서버 정보 보기 ↗</button></div></div></article>';
+      '<div class="card-tags">' + tags + '</div><div class="card-bottom"><span class="card-members">' + memberLabel + '</span><div class="card-actions"><a class="card-join" href="' + escapeHTML(server.invite_url) + '" target="_blank" rel="noopener noreferrer">바로 참가하기 ↗</a><button class="card-open" data-open-detail="' + escapeHTML(server.id) + '">정보 보기</button></div></div></div></article>';
   }
   function filteredServers() {
     const query = state.query.toLocaleLowerCase("ko");
