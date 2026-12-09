@@ -149,23 +149,28 @@
   async function syncAuth(session) {
     state.session = session;
     state.user = session?.user || null;
-    $("#loginButton").classList.toggle("hidden", !!state.user);
-    $("#userChip").classList.toggle("hidden", !state.user);
+    const loginButton = $("#loginButton");
+    const userChip = $("#userChip");
+    if (loginButton) loginButton.classList.toggle("hidden", !!state.user);
+    if (userChip) userChip.classList.toggle("hidden", !state.user);
     if (state.user) {
       $("#userName").textContent = currentDisplayName();
       const avatar = currentAvatar();
       $("#userAvatar").src = avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
       await loadAccountArea();
     } else {
-      $("#accountPanel").innerHTML = '<div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>';
+      const accountPanel = $("#accountPanel");
+      if (accountPanel) accountPanel.innerHTML = '<div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>';
       
     }
   }
   async function loadAccountArea() {
     if (!state.user) return;
+    const accountPanel = $("#accountPanel");
+    if (!accountPanel) return;
     const { data, error } = await supabase.from("hongbonet_servers").select(columns).eq("owner_user_id", state.user.id).order("created_at", { ascending:false });
     if (error) {
-      $("#accountPanel").innerHTML = '<p class="account-error">내 서버 정보를 불러오지 못했습니다. 권한 설정을 확인해 주세요.</p>';
+      accountPanel.innerHTML = '<p class="account-error">내 서버 정보를 불러오지 못했습니다. 권한 설정을 확인해 주세요.</p>';
       console.error(error);
       return;
     }
@@ -181,15 +186,17 @@
         (server.status === "approved" ? '<button data-bump="' + server.id + '" ' + (!bumpReady ? 'disabled title="6시간 후 다시 가능"' : '') + '>끌어올리기</button><button data-visibility="' + server.id + '">' + (server.is_public ? '비공개' : '공개') + '</button>' : '') +
         '<button data-delete="' + server.id + '">삭제</button>' + '</div></div>';
     }).join("") : '<div class="empty-account">아직 등록한 서버가 없습니다. 첫 서버를 등록해 보세요.</div>';
-    $("#accountPanel").innerHTML = '<div class="account-top"><div class="account-profile">' + profile + '<div><strong>' + escapeHTML(currentDisplayName()) + '</strong><small>내 홍보넷 계정 · ' + state.myServers.length + '개 등록</small></div></div><div class="account-actions"><button class="id-copy" id="copyUserId">계정 ID 복사</button><button class="id-copy" id="logoutButton">로그아웃</button><button class="button button-primary button-small" id="accountRegister">＋ 서버 등록</button></div></div><div class="my-list">' + rows + '</div>';
+    const accountPanel = $("#accountPanel");
+    if (!accountPanel) return;
+    accountPanel.innerHTML = '<div class="account-top"><div class="account-profile">' + profile + '<div><strong>' + escapeHTML(currentDisplayName()) + '</strong><small>내 홍보넷 계정 · ' + state.myServers.length + '개 등록</small></div></div><div class="account-actions"><button class="id-copy" id="copyUserId">계정 ID 복사</button><button class="id-copy" id="logoutButton">로그아웃</button><button class="button button-primary button-small" id="accountRegister">＋ 서버 등록</button></div></div><div class="my-list">' + rows + '</div>';
   }
-  function openModal(id) { $("#" + id).classList.remove("hidden"); document.body.style.overflow = "hidden"; }
-  function closeModal(id) { $("#" + id).classList.add("hidden"); document.body.style.overflow = ""; }
+  function openModal(id) { const modal = $("#" + id); if (!modal) return; modal.classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+  function closeModal(id) { const modal = $("#" + id); if (!modal) return; modal.classList.add("hidden"); document.body.style.overflow = ""; }
   function openRegisterModal(listing = null) {
     state.editingId = listing?.id || null;
     $("#registerTitle").textContent = listing ? "서버 정보 수정" : "서버 등록";
-    $("#registerLoginGate").classList.toggle("hidden", !!state.user);
-    $("#registerForm").classList.toggle("hidden", !state.user);
+    $("#registerLoginGate")?.classList.toggle("hidden", !!state.user);
+    $("#registerForm")?.classList.toggle("hidden", !state.user);
     $("#registerError").textContent = "";
     $("#registerForm").reset();
     $("#guildSelect").innerHTML = '<option value="">서버를 선택하세요</option>';
@@ -197,7 +204,7 @@
       $("#guildSelect").innerHTML = '<option value="' + escapeHTML(listing.discord_guild_id) + '">' + escapeHTML(listing.guild_name) + '</option>';
       $("#guildSelect").value = listing.discord_guild_id;
       $("#guildSelect").disabled = true;
-      $("#loadGuilds").classList.add("hidden");
+      $("#loadGuilds")?.classList.add("hidden");
       $("#shortDescription").value = listing.short_description || "";
       $("#description").value = listing.description || "";
       $("#inviteUrl").value = listing.invite_url || "";
@@ -207,7 +214,7 @@
       $("#publicConsent").checked = true;
     } else {
       $("#guildSelect").disabled = false;
-      $("#loadGuilds").classList.remove("hidden");
+      $("#loadGuilds")?.classList.remove("hidden");
     }
     openModal("registerModal");
   }
@@ -365,7 +372,7 @@
     if (!target) return;
     if (target.id === "loginButton" || target.id === "accountLogin" || target.id === "registerLogin") return loginWithDiscord();
     if (target.id === "openRegister" || target.id === "heroRegister" || target.id === "bannerRegister" || target.id === "manifestoRegister" || target.id === "accountRegister") { event.preventDefault(); return openRegisterModal(); }
-    if (target.id === "mobileMenu") { $(".main-nav").classList.toggle("open"); return; }
+    if (target.id === "mobileMenu") { $(".main-nav")?.classList.toggle("open"); return; }
     if (target.dataset.close) return closeModal(target.dataset.close);
     if (target.id === "loadGuilds") return fetchManageableGuilds();
     if (target.id === "logoutButton") return logout();
@@ -383,7 +390,7 @@
       closeModal("detailModal"); return openModal("reportModal");
     }
     if (target.id === "clearSearch") { $("#searchInput").value=""; state.query=""; renderServers(); return; }
-    if (target.id === "resetFilters") { state.query="";state.selectedCategory="전체";$("#searchInput").value="";$("#categoryFilters .active")?.classList.remove("active");$('#categoryFilters [data-category="전체"]').classList.add("active");renderServers();return; }
+    if (target.id === "resetFilters") { state.query="";state.selectedCategory="전체";$("#searchInput").value="";$("#categoryFilters .active")?.classList.remove("active");$('#categoryFilters [data-category="전체"]')?.classList.add("active");renderServers();return; }
     if (target.dataset.category) { state.selectedCategory=target.dataset.category; $$(".filter-chip").forEach(btn=>btn.classList.toggle("active",btn===target)); renderServers(); return; }
   });
   $("#registerForm").addEventListener("submit", submitRegistration);
