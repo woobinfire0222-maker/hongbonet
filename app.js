@@ -101,7 +101,7 @@
     $("#resultsState").textContent = state.query || state.selectedCategory !== "전체" ? "검색 결과" : "공개된 서버";
     $("#clearSearch").style.display = state.query ? "block" : "none";
     grid.innerHTML = list.map(cardMarkup).join("");
-    empty.classList.toggle("hidden", list.length !== 0);
+    empty?.classList.toggle("hidden", list.length !== 0);
     grid.classList.toggle("hidden", list.length === 0);
   }
   async function loadPublicServers() {
@@ -154,9 +154,11 @@
     if (loginButton) loginButton.classList.toggle("hidden", !!state.user);
     if (userChip) userChip.classList.toggle("hidden", !state.user);
     if (state.user) {
-      $("#userName").textContent = currentDisplayName();
+      const userName = $("#userName");
+      if (userName) userName.textContent = currentDisplayName();
       const avatar = currentAvatar();
-      $("#userAvatar").src = avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
+      const userAvatar = $("#userAvatar");
+      if (userAvatar) userAvatar.src = avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
       await loadAccountArea();
     } else {
       const accountPanel = $("#accountPanel");
