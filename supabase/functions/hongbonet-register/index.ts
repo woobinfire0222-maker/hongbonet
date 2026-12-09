@@ -100,8 +100,8 @@ Deno.serve(async (req: Request) => {
       banner_url:bannerUrl,
       category,
       tags,
-      status:"pending",
-      is_public:false,
+      status:"approved",
+      is_public:true,
     }).select("id,status").single();
 
     if (insertError) {
