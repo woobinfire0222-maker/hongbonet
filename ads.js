@@ -17,12 +17,19 @@ async function performWithdraw(){if(!user||!discord||!providerToken)return;const
 const bind=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);};
 bind("#adsLogin","click",login);
 bind("#adsWithdraw","click",()=>openTerms());
-const terms=$("#adsTerms");
+const terms=$("#adsTerms"),humanModal=$("#adsHumanModal");
+let humanAnswer=null,humanMode="withdraw";
 function closeTerms(){terms.classList.add("hidden");}
 function openTerms(){terms.classList.remove("hidden");}
+function openHuman(mode){humanMode=mode;const a=1+Math.floor(Math.random()*9),b=1+Math.floor(Math.random()*9);humanAnswer=a+b;$("#adsHumanQuestion").textContent=a+" + "+b+" = ?";$("#adsHumanAnswer").value="";$("#adsHumanError").textContent="";$("#adsHumanTitle").textContent=mode==="withdraw"?"차단 전 숫자 확인":"재수신 전 숫자 확인";$("#adsHumanDescription").textContent="화면의 계산 결과를 숫자로 입력해 주세요.";$("#adsHumanSkip").classList.toggle("hidden",mode!=="withdraw");humanModal.classList.remove("hidden");$("#adsHumanAnswer").focus();}
+function closeHuman(){humanModal.classList.add("hidden");humanAnswer=null;}
 bind("#adsTermsClose","click",closeTerms);bind("#adsTermsCancel","click",closeTerms);
-bind("#adsTermsConfirm","click",async()=>{closeTerms();await performWithdraw();});
-bind("#adsConsent","click",consent);
+bind("#adsTermsConfirm","click",()=>{closeTerms();openHuman("withdraw");});
+bind("#adsHumanClose","click",closeHuman);
+bind("#adsHumanVerify","click",async()=>{const entered=Number($("#adsHumanAnswer").value);if(!$("#adsHumanAnswer").value.trim()||!Number.isInteger(entered)||entered!==humanAnswer){$("#adsHumanError").textContent="숫자가 맞지 않습니다. 다시 확인해 주세요.";$("#adsHumanAnswer").select();return;}const mode=humanMode;closeHuman();if(mode==="withdraw")await performWithdraw();else await consent();});
+bind("#adsHumanSkip","click",async()=>{if(humanMode!=="withdraw")return;closeHuman();await performWithdraw();});
+bind("#adsHumanAnswer","keydown",e=>{if(e.key==="Enter")$("#adsHumanVerify").click();});
+bind("#adsConsent","click",()=>openHuman("consent"));
 bind("#adsLogout","click",async()=>{const {error}=await db.auth.signOut();if(error)say("로그아웃에 실패했습니다.",true);else signedOut();});
 if(!$("#adsLogin")||!$("#adsWithdraw")||!$("#adsConsent")||!$("#adsLogout"))say("페이지 구성 요소를 불러오지 못했습니다. 새로고침해 주세요.",true);
 db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>session?.user?signedIn(session):signedOut(),0));
