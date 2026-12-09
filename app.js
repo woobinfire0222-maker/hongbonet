@@ -67,7 +67,7 @@
     const cls = detail ? "detail-avatar" : "server-avatar";
     const fallback = detail ? "detail-avatar-fallback" : "server-avatar-fallback";
     const url = avatarUrl(server.discord_guild_id, server.guild_icon);
-    if (url) return '<img class="' + cls + '" src="' + escapeHTML(url) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=\\'' + fallback + '\\'>' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</span>\'">';
+    if (url) return '<img class="' + cls + '" src="' + escapeHTML(url) + '" alt="" loading="lazy" onerror="this.remove()">';
     return '<span class="' + fallback + '">' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</span>';
   }
   function cardMarkup(server, index) {
@@ -313,9 +313,24 @@
     const button = $("#submitRegistration");
     setButtonLoading(button, true);
     try {
-      const result = existing
-        ? await supabase.from("hongbonet_servers").update({ short_description:short, description, invite_url:invite, banner_url:banner, category, tags }).eq("id", existing.id).select("id").single()
-        : await supabase.from("hongbonet_servers").insert(payload).select("id").single();
+      let result;
+      if (existing) {
+        result = await supabase.from("hongbonet_servers")
+          .update({ short_description:short, description, invite_url:invite, banner_url:banner, category, tags })
+          .eq("id", existing.id).select("id").single();
+      } else {
+        if (!state.session?.provider_token) {
+          errorBox.textContent = "서버 권한을 다시 확인해야 합니다. Discord 로그인을 새로 진행해 주세요.";
+          await loginWithDiscord();
+          return;
+        }
+        result = await supabase.functions.invoke("hongbonet-register", {
+          body: payload,
+          headers: { "x-discord-provider-token": state.session.provider_token }
+        });
+        if (result.data?.error) throw new Error(result.data.error);
+        if (result.error) throw result.error;
+      }
       if (result.error) throw result.error;
       closeModal("registerModal");
       toast(existing ? "서버 정보를 수정했습니다." : "등록 정보를 제출했습니다. 검토 후 공개됩니다.");
@@ -415,5 +430,7 @@
     const { data } = await supabase.auth.getSession();
     await syncAuth(data.session);
     await loadPublicServers();
+    const linkedServerId = new URLSearchParams(window.location.search).get("server");
+    if (linkedServerId) openDetail(linkedServerId);
   })();
 })();
