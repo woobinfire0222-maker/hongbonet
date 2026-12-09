@@ -15,7 +15,7 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const state = { user: null, session: null, servers: [], myServers: [], selectedCategory: "전체", query: "", sort: "recent", guilds: [], editingId: null, admin: false };
+  const state = { user: null, session: null, servers: [], myServers: [], selectedCategory: "전체", query: "", sort: "recent", guilds: [], editingId: null, reportServerId: null, admin: false };
   const categories = ["친목","게임","개발·기술","창작","학습","음악","팬덤","홍보·정보","기타"];
   const columns = "id,discord_guild_id,owner_user_id,guild_name,guild_icon,short_description,description,invite_url,banner_url,category,tags,member_count,bot_in_server,status,is_public,review_note,bump_count,last_bump_at,created_at,updated_at";
   let toastTimer;
@@ -52,7 +52,7 @@
     return Math.floor(hours / 24) + "일 전";
   }
   function statusText(status) {
-    return ({ pending:"검토 대기", approved:"공개 중", rejected:"반려됨", suspended:"비공개 처리" })[status] || status;
+    return ({ pending:"공개 중", approved:"공개 중", rejected:"공개 중", suspended:"비공개 처리" })[status] || status;
   }
   function avatarUrl(guildId, icon) {
     if (!icon || !guildId) return "";
@@ -98,7 +98,7 @@
     if (!grid) return;
     const list = filteredServers();
     $("#resultCount").textContent = formatNumber(list.length);
-    $("#resultsState").textContent = state.query || state.selectedCategory !== "전체" ? "검색 결과" : "검토를 거쳐 공개된 서버";
+    $("#resultsState").textContent = state.query || state.selectedCategory !== "전체" ? "검색 결과" : "공개된 서버";
     $("#clearSearch").style.display = state.query ? "block" : "none";
     grid.innerHTML = list.map(cardMarkup).join("");
     empty.classList.toggle("hidden", list.length !== 0);
@@ -158,7 +158,7 @@
       await loadAccountArea();
     } else {
       $("#accountPanel").innerHTML = '<div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 검토 상태를 확인할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>';
-      $("#adminPanel").classList.add("hidden");
+      
     }
   }
   async function loadAccountArea() {
@@ -170,15 +170,8 @@
       return;
     }
     state.myServers = data || [];
-    const { data: adminResult } = await supabase.rpc("hongbonet_is_admin");
-    state.admin = adminResult === true;
+    state.admin = false;
     renderAccount();
-    if (state.admin) {
-      $("#adminPanel").classList.remove("hidden");
-      await loadAdminQueue();
-    } else {
-      $("#adminPanel").classList.add("hidden");
-    }
   }
   function renderAccount() {
     const profile = currentAvatar() ? '<img src="' + escapeHTML(currentAvatar()) + '" alt="">' : '<div class="account-icon">H</div>';
@@ -186,7 +179,7 @@
       const bumpReady = !server.last_bump_at || Date.now() - new Date(server.last_bump_at).getTime() >= 6 * 3600000;
       return '<div class="my-list-row"><div class="my-list-avatar">' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</div><div class="my-list-info"><strong>' + escapeHTML(server.guild_name) + '</strong><small>' + escapeHTML(server.category) + ' · 등록 ' + new Date(server.created_at).toLocaleDateString("ko-KR") + '</small>' + (server.review_note ? '<small class="review-note">' + escapeHTML(server.review_note) + '</small>' : '') + '</div><span class="status-pill status-' + escapeHTML(server.status) + '">' + escapeHTML(statusText(server.status)) + '</span><div class="row-tools"><button data-edit="' + server.id + '"' + (server.status === "suspended" ? " disabled" : "") + '>수정</button>' +
         (server.status === "approved" ? '<button data-bump="' + server.id + '" ' + (!bumpReady ? 'disabled title="6시간 후 다시 가능"' : '') + '>끌어올리기</button><button data-visibility="' + server.id + '">' + (server.is_public ? '비공개' : '공개') + '</button>' : '') +
-        (["pending","rejected"].includes(server.status) ? '<button data-delete="' + server.id + '">삭제</button>' : '') + '</div></div>';
+        '<button data-delete="' + server.id + '">삭제</button>' + '</div></div>';
     }).join("") : '<div class="empty-account">아직 등록한 서버가 없습니다. 첫 서버를 등록해 보세요.</div>';
     $("#accountPanel").innerHTML = '<div class="account-top"><div class="account-profile">' + profile + '<div><strong>' + escapeHTML(currentDisplayName()) + '</strong><small>내 홍보넷 계정 · ' + state.myServers.length + '개 등록</small></div></div><div class="account-actions"><button class="id-copy" id="copyUserId">계정 ID 복사</button><button class="id-copy" id="logoutButton">로그아웃</button><button class="button button-primary button-small" id="accountRegister">＋ 서버 등록</button></div></div><div class="my-list">' + rows + '</div>';
   }
@@ -199,7 +192,7 @@
     }
     const list = data || [];
     $("#pendingCount").textContent = list.length + "건 검토 필요";
-    $("#adminQueue").innerHTML = list.length ? list.map(server => '<article class="admin-item"><div class="my-list-avatar">' + escapeHTML((server.guild_name || "H").slice(0,1)) + '</div><div class="admin-item-main"><strong>' + escapeHTML(server.guild_name) + '</strong><p>' + escapeHTML(server.short_description) + '</p><small>' + escapeHTML(server.category) + ' · ' + new Date(server.created_at).toLocaleString("ko-KR") + '</small></div><div class="admin-item-actions"><button class="approve-btn" data-review-approve="' + server.id + '">승인</button><button class="reject-btn" data-review-reject="' + server.id + '">반려</button></div></article>').join("") : '<p class="empty-account">현재 검토 대기 중인 서버가 없습니다.</p>';
+    $("#adminQueue").innerHTML = list.length ? list.map(server => '<article class="admin-item"><div class="my-list-avatar">' + escapeHTML((server.guild_name || "H").slice(0,1)) + '</div><div class="admin-item-main"><strong>' + escapeHTML(server.guild_name) + '</strong><p>' + escapeHTML(server.short_description) + '</p><small>' + escapeHTML(server.category) + ' · ' + new Date(server.created_at).toLocaleString("ko-KR") + '</small></div><div class="admin-item-actions"><button class="approve-btn" data-review-approve="' + server.id + '">승인</button><button class="reject-btn" data-review-reject="' + server.id + '">반려</button></div></article>').join("") : '<p class="empty-account">현재 공개 중 중인 서버가 없습니다.</p>';
   }
 
   function openModal(id) { $("#" + id).classList.remove("hidden"); document.body.style.overflow = "hidden"; }
@@ -333,7 +326,7 @@
       }
       if (result.error) throw result.error;
       closeModal("registerModal");
-      toast(existing ? "서버 정보를 수정했습니다." : "등록 정보를 제출했습니다. 검토 후 공개됩니다.");
+      toast(existing ? "서버 정보를 수정했습니다." : "서버가 등록되어 바로 공개됐습니다.");
       await loadAccountArea();
       await loadPublicServers();
     } catch (error) {
@@ -366,7 +359,7 @@
     await loadAccountArea(); await loadPublicServers();
   }
   async function deleteServer(id) {
-    if (!confirm("검토 대기 중인 등록 정보를 삭제할까요?")) return;
+    if (!confirm("공개 중 중인 등록 정보를 삭제할까요?")) return;
     const { error } = await supabase.from("hongbonet_servers").delete().eq("id",id);
     if (error) { toast(error.message); return; }
     toast("등록 정보를 삭제했습니다."); await loadAccountArea();
@@ -390,7 +383,7 @@
     const server = state.servers.find(item => item.id === id);
     if (!server) return;
     const tags = (server.tags || []).map(tag => '<span class="card-tag">#' + escapeHTML(tag) + '</span>').join("");
-    $("#detailContent").innerHTML = '<div class="detail-cover">' + (server.banner_url ? '<img src="' + escapeHTML(server.banner_url) + '" alt="" onerror="this.remove()">' : '') + avatarMarkup(server,true) + '</div><div class="detail-body"><span class="detail-category">' + escapeHTML(server.category) + '</span><h2 id="detailTitle">' + escapeHTML(server.guild_name) + '</h2><p class="detail-short">' + escapeHTML(server.short_description) + '</p><div class="detail-stats"><span><b>' + (server.member_count == null ? "—" : formatNumber(server.member_count)) + '</b> 멤버</span><span><b>' + formatNumber(server.bump_count || 0) + '</b> 끌어올림</span><span><b>' + escapeHTML(relativeTime(server.last_bump_at)) + '</b> 최근 노출</span></div><div class="detail-description">' + escapeHTML(server.description || "아직 상세 설명이 등록되지 않았습니다.") + '</div><div class="detail-tags">' + tags + '</div><div class="detail-actions"><a class="button button-primary" href="' + escapeHTML(server.invite_url) + '" target="_blank" rel="noopener noreferrer">Discord 서버 참가 ↗</a><button class="button button-quiet" data-copy-invite="' + escapeHTML(server.invite_url) + '">초대 링크 복사</button></div></div>';
+    $("#detailContent").innerHTML = '<div class="detail-cover">' + (server.banner_url ? '<img src="' + escapeHTML(server.banner_url) + '" alt="" onerror="this.remove()">' : '') + avatarMarkup(server,true) + '</div><div class="detail-body"><span class="detail-category">' + escapeHTML(server.category) + '</span><h2 id="detailTitle">' + escapeHTML(server.guild_name) + '</h2><p class="detail-short">' + escapeHTML(server.short_description) + '</p><div class="detail-stats"><span><b>' + (server.member_count == null ? "—" : formatNumber(server.member_count)) + '</b> 멤버</span><span><b>' + formatNumber(server.bump_count || 0) + '</b> 끌어올림</span><span><b>' + escapeHTML(relativeTime(server.last_bump_at)) + '</b> 최근 노출</span></div><div class="detail-description">' + escapeHTML(server.description || "아직 상세 설명이 등록되지 않았습니다.") + '</div><div class="detail-tags">' + tags + '</div><div class="detail-actions"><a class="button button-primary" href="' + escapeHTML(server.invite_url) + '" target="_blank" rel="noopener noreferrer">Discord 서버 참가 ↗</a><button class="button button-quiet" data-copy-invite="' + escapeHTML(server.invite_url) + '">초대 링크 복사</button><button class="button button-quiet" data-report-server="' + escapeHTML(server.id) + '">서버 신고하기</button></div></div>';
     openModal("detailModal");
   }
 
@@ -412,17 +405,40 @@
     if (target.dataset.reviewApprove) return reviewServer(target.dataset.reviewApprove,true);
     if (target.dataset.reviewReject) return reviewServer(target.dataset.reviewReject,false);
     if (target.dataset.copyInvite) { await navigator.clipboard.writeText(target.dataset.copyInvite); return toast("초대 링크를 복사했습니다."); }
+    if (target.dataset.reportServer) {
+      if (!state.user) { toast("서버 신고는 Discord 로그인 후 이용할 수 있습니다."); return loginWithDiscord(); }
+      state.reportServerId = target.dataset.reportServer;
+      $("#reportForm").reset(); $("#reportError").textContent = "";
+      closeModal("detailModal"); return openModal("reportModal");
+    }
     if (target.id === "clearSearch") { $("#searchInput").value=""; state.query=""; renderServers(); return; }
     if (target.id === "resetFilters") { state.query="";state.selectedCategory="전체";$("#searchInput").value="";$("#categoryFilters .active")?.classList.remove("active");$('#categoryFilters [data-category="전체"]').classList.add("active");renderServers();return; }
     if (target.dataset.category) { state.selectedCategory=target.dataset.category; $$(".filter-chip").forEach(btn=>btn.classList.toggle("active",btn===target)); renderServers(); return; }
   });
   $("#registerForm").addEventListener("submit", submitRegistration);
+  $("#reportForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!state.user || !state.reportServerId) return;
+    const server = state.servers.find(item => item.id === state.reportServerId);
+    if (!server) { $("#reportError").textContent = "신고할 서버 정보를 찾을 수 없습니다."; return; }
+    const button = $("#reportSubmit"); button.disabled = true; $("#reportError").textContent = "";
+    const { error } = await supabase.from("hongbonet_server_reports").insert({
+      server_id:server.id, server_name:server.guild_name, discord_guild_id:server.discord_guild_id,
+      reporter_user_id:state.user.id, reason:$("#reportReason").value, details:cleanText($("#reportDetails").value)
+    });
+    button.disabled = false;
+    if (error) {
+      $("#reportError").textContent = error.code === "23505" ? "이미 접수된 신고가 처리 중입니다." : "신고를 접수하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      console.error(error); return;
+    }
+    closeModal("reportModal"); toast("신고가 접수됐습니다. 확인 후 조치하겠습니다."); state.reportServerId = null;
+  });
   $("#searchInput").addEventListener("input", event => { state.query=event.target.value.trim(); renderServers(); });
   $("#sortSelect").addEventListener("change", event => { state.sort=event.target.value; renderServers(); });
   $("#userChip").addEventListener("click", () => { document.querySelector("#my-area").scrollIntoView({behavior:"smooth"}); });
   $("#registerModal").addEventListener("click", event => { if (event.target.id === "registerModal") closeModal("registerModal"); });
   $("#detailModal").addEventListener("click", event => { if (event.target.id === "detailModal") closeModal("detailModal"); });
-  document.addEventListener("keydown", event => { if (event.key === "Escape") { closeModal("registerModal"); closeModal("detailModal"); } });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") { closeModal("registerModal"); closeModal("detailModal"); if (event.target.id === "reportModal") closeModal("reportModal"); } });
   window.addEventListener("scroll", () => {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     $(".topline span").style.width = (max > 0 ? window.scrollY / max * 100 : 0) + "%";
