@@ -345,8 +345,14 @@
     }
   }
   async function bumpServer(id) {
-    const { error } = await supabase.rpc("hongbonet_bump_server", { p_server_id:id });
-    if (error) { toast(error.message.includes("cooldown") ? "끌어올리기는 6시간마다 가능합니다." : error.message); return; }
+    const { error } = await supabase.from("hongbonet_bump_events").insert({
+      server_id:id,
+      user_id:state.user.id
+    });
+    if (error) {
+      toast(error.message.includes("cooldown") ? "끌어올리기는 6시간마다 가능합니다." : error.message);
+      return;
+    }
     toast("서버가 목록 상단으로 올라갔습니다.");
     await loadAccountArea();
     await loadPublicServers();
