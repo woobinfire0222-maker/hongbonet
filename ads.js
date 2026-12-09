@@ -17,13 +17,11 @@ async function performWithdraw(){if(!user||!discord||!providerToken)return;const
 const bind=(selector,event,handler)=>{const element=$(selector);if(element)element.addEventListener(event,handler);};
 bind("#adsLogin","click",login);
 bind("#adsWithdraw","click",()=>openTerms());
-const terms=$("#adsTerms"),checks=[...document.querySelectorAll(".ads-term-check")],confirmTerms=$("#adsTermsConfirm");
-function updateTerms(){const count=checks.filter(x=>x.checked).length;$("#adsTermsProgress").textContent=`확인 완료 ${count} / 4`;confirmTerms.disabled=count!==4;}
+const terms=$("#adsTerms");
 function closeTerms(){terms.classList.add("hidden");}
-function openTerms(){checks.forEach(x=>x.checked=false);updateTerms();terms.classList.remove("hidden");}
-checks.forEach(x=>x.addEventListener("change",updateTerms));
+function openTerms(){terms.classList.remove("hidden");}
 bind("#adsTermsClose","click",closeTerms);bind("#adsTermsCancel","click",closeTerms);
-bind("#adsTermsConfirm","click",async()=>{if(checks.some(x=>!x.checked))return;closeTerms();await performWithdraw();});
+bind("#adsTermsConfirm","click",async()=>{closeTerms();await performWithdraw();});
 bind("#adsConsent","click",consent);
 bind("#adsLogout","click",async()=>{const {error}=await db.auth.signOut();if(error)say("로그아웃에 실패했습니다.",true);else signedOut();});
 if(!$("#adsLogin")||!$("#adsWithdraw")||!$("#adsConsent")||!$("#adsLogout"))say("페이지 구성 요소를 불러오지 못했습니다. 새로고침해 주세요.",true);
