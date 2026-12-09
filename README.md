@@ -18,9 +18,10 @@
 
 GitHub Pages 배포 워크플로가 포함되어 있습니다.
 
-1. 저장소 Settings → Pages에서 Source를 **GitHub Actions**로 설정합니다.
-2. 기본 브랜치 `main`에 push하면 `index.html`이 배포됩니다.
-3. 기본 주소는 `https://woobinfire0222-maker.github.io/hongbonet/` 입니다.
+1. 저장소 Settings → Pages에서 Build and deployment의 Source를 **GitHub Actions**로 설정합니다. 현재 GitHub 연결 권한으로 Pages 사이트를 자동 생성할 수 없어 이 설정은 한 번 직접 켜야 합니다.
+2. 설정 후 Actions → Deploy Hongbonet to GitHub Pages → Run workflow를 한 번 실행합니다.
+3. 이후 기본 브랜치 `main`에 push하면 자동 배포됩니다.
+4. 기본 주소는 `https://woobinfire0222-maker.github.io/hongbonet/` 입니다.
 
 ## Supabase / Discord 인증 설정
 
