@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6269e8">
+  <meta name="description" content="홍보넷은 디스코드 서버를 직접 등록하고, 관심사에 맞는 커뮤니티를 발견하는 서버 디렉터리입니다.">
+  <meta property="og:title" content="홍보넷 — 서버를 찾는 새로운 방법">
+  <meta property="og:description" content="관심 있는 서버를 발견하고, 운영 중인 서버를 직접 등록하세요.">
+  <title>홍보넷 — 디스코드 서버 디렉터리</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="topline"><span></span></div>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="홍보넷 홈">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span class="brand-name">홍보넷</span>
+      <span class="brand-en">HONGBONET</span>
+    </a>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="#discover">서버 찾기</a>
+      <a href="#how">이용 방법</a>
+      <a href="#my-area">내 서버</a>
+    </nav>
+    <div class="header-actions">
+      <button class="text-button" id="loginButton">Discord 로그인</button>
+      <button class="user-chip hidden" id="userChip" type="button">
+        <img id="userAvatar" alt="">
+        <span id="userName">계정</span>
+      </button>
+      <button class="button button-dark button-small" id="openRegister">서버 등록 <span>↗</span></button>
+      <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="live-dot"></span> DISCORD SERVER DIRECTORY <span class="eyebrow-line"></span> 2026</div>
+        <h1>서버를 찾는 일,<br><em>더 쉽게.</em></h1>
+        <p class="hero-lead">관심사가 맞는 커뮤니티를 발견하고,<br class="desktop-only"> 운영 중인 서버를 직접 등록하세요.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#discover">서버 둘러보기 <span>↘</span></a>
+          <button class="button button-quiet" id="heroRegister">내 서버 등록하기 <span>＋</span></button>
+        </div>
+        <div class="hero-footnote"><span class="footnote-mark">↳</span> 등록 정보는 검토 후 공개됩니다.</div>
+      </div>
+      <div class="hero-art" aria-label="홍보넷 서버 탐색 그래픽">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-orbit orbit-three"></div>
+        <div class="art-core"><span class="core-symbol">H</span><span class="core-caption">FIND YOUR<br>COMMUNITY</span></div>
+        <div class="orbit-node node-a"><span class="node-icon">✳</span><b>친목</b><small>COMMUNITY</small></div>
+        <div class="orbit-node node-b"><span class="node-icon">⌘</span><b>개발 · 기술</b><small>BUILDERS</small></div>
+        <div class="orbit-node node-c"><span class="node-icon">◈</span><b>게임</b><small>GAMING</small></div>
+        <div class="orbit-node node-d"><span class="node-icon">✦</span><b>창작</b><small>CREATORS</small></div>
+        <div class="art-sticker">FIND<br>YOUR<br>PEOPLE<span>↗</span></div>
+        <div class="art-small-note">A BETTER WAY<br>TO DISCOVER</div>
+      </div>
+      <div class="hero-bottomline"><span>01 / DISCOVER</span><span>커뮤니티는 생각보다 가까이 있습니다.</span><span>SCROLL TO EXPLORE ↓</span></div>
+    </section>
+
+    <section class="search-section" id="discover">
+      <div class="section-kicker"><span>01</span> DISCOVER SERVERS</div>
+      <div class="search-heading">
+        <div><h2>어떤 서버를<br><em>찾고 있나요?</em></h2></div>
+        <p>이름, 주제, 태그로 검색해 보세요.<br>새로운 공간을 발견할 수 있습니다.</p>
+      </div>
+      <div class="searchbar">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="서버 이름이나 관심사를 입력하세요" autocomplete="off">
+        <button id="clearSearch" class="clear-search" aria-label="검색어 지우기">×</button>
+        <span class="search-shortcut">ENTER ↵</span>
+      </div>
+      <div class="filter-row">
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-chip active" data-category="전체">전체</button>
+          <button class="filter-chip" data-category="친목">친목</button>
+          <button class="filter-chip" data-category="게임">게임</button>
+          <button class="filter-chip" data-category="개발·기술">개발·기술</button>
+          <button class="filter-chip" data-category="창작">창작</button>
+          <button class="filter-chip" data-category="학습">학습</button>
+          <button class="filter-chip" data-category="음악">음악</button>
+          <button class="filter-chip" data-category="팬덤">팬덤</button>
+          <button class="filter-chip" data-category="기타">기타</button>
+        </div>
+        <label class="sort-select"><span>정렬</span><select id="sortSelect"><option value="recent">최근 등록</option><option value="bump">최근 끌어올림</option><option value="popular">멤버 많은 순</option></select></label>
+      </div>
+      <div class="results-head"><div><strong id="resultCount">0</strong><span>개의 서버</span></div><span id="resultsState">공개된 서버를 불러오는 중</span></div>
+      <div class="server-grid" id="serverGrid">
+        <div class="loading-state"><span class="loader"></span> 서버 목록을 불러오고 있습니다.</div>
+      </div>
+      <div class="empty-state hidden" id="emptyState"><div class="empty-mark">?</div><h3>아직 찾는 서버가 없어요.</h3><p>검색어나 카테고리를 바꿔 다시 찾아보세요.</p><button class="button button-quiet" id="resetFilters">전체 서버 보기 ↗</button></div>
+    </section>
+
+    <section class="manifesto" id="how">
+      <div class="manifesto-top"><span>02 / HOW HONGBONET WORKS</span><span>FROM LISTING TO CONNECTION</span></div>
+      <div class="manifesto-content">
+        <div class="manifesto-title"><span class="tiny-label">홍보넷이 하는 일</span><h2>서버를 올리는 것에서<br>끝나지 않도록.</h2></div>
+        <div class="manifesto-text"><p>홍보넷은 디스코드 서버를 모아두는 목록이자, 서로 다른 커뮤니티가 새로운 사람을 만나는 연결점입니다.</p><p>서버 관리자가 직접 정보를 등록하면 운영진이 내용을 확인합니다. 공개된 서버는 검색과 카테고리에서 발견될 수 있고, 홍보 채널을 선택한 서버끼리는 서로의 커뮤니티를 소개할 수 있습니다.</p><a href="#register" class="inline-link" id="manifestoRegister">내 서버 등록하기 <span>↗</span></a></div>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="step-no">01</span><div class="step-icon">＋</div><h3>직접 등록</h3><p>Discord 계정으로 로그인하고 관리 권한이 있는 서버를 선택해 정보를 작성합니다.</p><span class="step-arrow">↗</span></article>
+        <article class="step"><span class="step-no">02</span><div class="step-icon">⌕</div><h3>검토 후 공개</h3><p>등록 정보가 운영 기준에 맞는지 확인한 뒤 서버 목록에 공개합니다.</p><span class="step-arrow">↗</span></article>
+        <article class="step"><span class="step-no">03</span><div class="step-icon">↗</div><h3>서로 알리기</h3><p>홍보 채널을 직접 설정한 서버는 다른 참여 서버를 소개받을 수 있습니다.</p><span class="step-arrow">↗</span></article>
+      </div>
+    </section>
+
+    <section class="register-banner" id="register">
+      <div class="banner-shape shape-a"></div><div class="banner-shape shape-b"></div>
+      <div class="banner-content"><span class="banner-label">FOR SERVER OWNERS</span><h2>당신의 서버도<br>여기에 등록하세요.</h2><p>서버 정보를 직접 작성하고, 새로운 사람들과 만날 기회를 만들어 보세요.</p><button class="button button-light" id="bannerRegister">서버 등록 시작하기 <span>↗</span></button></div>
+      <div class="banner-side"><span>HONGBONET</span><strong>H.</strong><span>COMMUNITY<br>STARTS HERE</span></div>
+    </section>
+
+    <section class="my-area" id="my-area">
+      <div class="section-kicker"><span>03</span> YOUR SPACE</div>
+      <div class="my-heading"><h2>내 서버 관리</h2><p>등록한 서버의 공개 상태와 홍보 설정을 확인할 수 있습니다.</p></div>
+      <div class="account-panel" id="accountPanel">
+        <div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 검토 상태를 확인할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>
+      </div>
+      <div class="admin-panel hidden" id="adminPanel">
+        <div class="admin-heading"><div><span class="tiny-label">HONG BONET CONTROL</span><h3>등록 검토</h3></div><span class="admin-count" id="pendingCount">0 대기</span></div>
+        <div id="adminQueue" class="admin-queue"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-main"><a class="brand footer-brand" href="./"><span class="brand-mark"><i></i><i></i><i></i></span><span class="brand-name">홍보넷</span><span class="brand-en">HONGBONET</span></a><p>서버를 찾는 사람과<br>서버를 운영하는 사람을 연결합니다.</p><div class="footer-stamp">THINK · FIND · CONNECT</div></div>
+    <div class="footer-bottom"><span>© 2026 HONGBONET. PART OF TEND GROUP.</span><span>DISCORD SERVER DIRECTORY</span><a href="https://discord.com/safety" target="_blank" rel="noreferrer">Discord 안전 가이드 ↗</a></div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head"><div><span class="tiny-label">SERVER REGISTRATION</span><h2 id="registerTitle">서버 등록</h2></div><button class="modal-close" data-close="registerModal" aria-label="닫기">×</button></div>
+      <div class="modal-intro">운영 중인 서버를 직접 등록하세요. 등록 정보는 검토가 끝난 뒤 공개됩니다.</div>
+      <div id="registerLoginGate" class="login-gate"><div class="gate-symbol">H</div><h3>Discord 로그인이 필요합니다.</h3><p>서버 소유자 또는 관리자 권한이 있는 계정으로 로그인해야 합니다.</p><button class="button button-primary" id="registerLogin">Discord로 계속하기 ↗</button></div>
+      <form id="registerForm" class="registration-form hidden">
+        <div class="form-section-title"><span>01</span> 등록할 서버</div>
+        <div class="guild-picker"><div class="guild-picker-copy"><strong>관리 권한이 있는 서버</strong><span>Discord 계정에서 서버 목록을 가져옵니다.</span></div><button class="button button-outline button-small" type="button" id="loadGuilds">서버 목록 불러오기</button></div>
+        <select id="guildSelect" required><option value="">서버 목록을 먼저 불러오세요</option></select>
+        <div class="form-section-title"><span>02</span> 서버 소개</div>
+        <label class="field-label">한 줄 소개 <span>8–160자</span><input id="shortDescription" maxlength="160" minlength="8" required placeholder="이 서버를 한 문장으로 소개해 주세요."></label>
+        <label class="field-label">상세 설명 <span>선택 · 최대 5,000자</span><textarea id="description" maxlength="5000" rows="5" placeholder="서버에서 어떤 활동을 할 수 있는지 자세히 알려주세요."></textarea></label>
+        <div class="form-grid">
+          <label class="field-label">카테고리<select id="categorySelect" required><option value="">카테고리 선택</option><option>친목</option><option>게임</option><option>개발·기술</option><option>창작</option><option>학습</option><option>음악</option><option>팬덤</option><option>홍보·정보</option><option>기타</option></select></label>
+          <label class="field-label">Discord 초대 링크<input id="inviteUrl" type="url" required placeholder="https://discord.gg/..."></label>
+        </div>
+        <label class="field-label">태그 <span>쉼표로 구분 · 최대 8개</span><input id="tagsInput" maxlength="180" placeholder="예: 롤, 친목, 초보 환영"></label>
+        <label class="field-label">배너 이미지 URL <span>선택</span><input id="bannerUrl" type="url" placeholder="https://..."></label>
+        <div class="form-consent"><input id="publicConsent" type="checkbox" required><label for="publicConsent">등록한 서버 정보가 홍보넷의 검색 목록과 상세 페이지에 공개되는 것에 동의합니다.</label></div>
+        <div class="form-error" id="registerError" role="alert"></div>
+        <button class="button button-primary submit-button" type="submit" id="submitRegistration">등록 정보 제출 <span>↗</span></button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal detail-modal"><button class="modal-close detail-close" data-close="detailModal" aria-label="닫기">×</button><div id="detailContent"></div></div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
