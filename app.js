@@ -191,14 +191,14 @@
     $("#accountPanel").innerHTML = '<div class="account-top"><div class="account-profile">' + profile + '<div><strong>' + escapeHTML(currentDisplayName()) + '</strong><small>내 홍보넷 계정 · ' + state.myServers.length + '개 등록</small></div></div><div class="account-actions"><button class="id-copy" id="copyUserId">계정 ID 복사</button><button class="id-copy" id="logoutButton">로그아웃</button><button class="button button-primary button-small" id="accountRegister">＋ 서버 등록</button></div></div><div class="my-list">' + rows + '</div>';
   }
   async function loadAdminQueue() {
-    const { data, error } = await supabase.from("hongbonet_servers").select(columns).eq("status", "pending").order("created_at", { ascending:true });
+    const { data, error } = await supabase.from("hongbonet_servers").select(columns).in("status", ["pending","rejected"]).order("created_at", { ascending:true });
     if (error) {
       $("#adminQueue").innerHTML = '<p>검토 목록을 불러오지 못했습니다.</p>';
       console.error(error);
       return;
     }
     const list = data || [];
-    $("#pendingCount").textContent = list.length + " 대기";
+    $("#pendingCount").textContent = list.length + "건 검토 필요";
     $("#adminQueue").innerHTML = list.length ? list.map(server => '<article class="admin-item"><div class="my-list-avatar">' + escapeHTML((server.guild_name || "H").slice(0,1)) + '</div><div class="admin-item-main"><strong>' + escapeHTML(server.guild_name) + '</strong><p>' + escapeHTML(server.short_description) + '</p><small>' + escapeHTML(server.category) + ' · ' + new Date(server.created_at).toLocaleString("ko-KR") + '</small></div><div class="admin-item-actions"><button class="approve-btn" data-review-approve="' + server.id + '">승인</button><button class="reject-btn" data-review-reject="' + server.id + '">반려</button></div></article>').join("") : '<p class="empty-account">현재 검토 대기 중인 서버가 없습니다.</p>';
   }
 
