@@ -67,8 +67,9 @@
     const cls = detail ? "detail-avatar" : "server-avatar";
     const fallback = detail ? "detail-avatar-fallback" : "server-avatar-fallback";
     const url = avatarUrl(server.discord_guild_id, server.guild_icon);
-    if (url) return '<img class="' + cls + '" src="' + escapeHTML(url) + '" alt="" loading="lazy" onerror="this.remove()">';
-    return '<span class="' + fallback + '">' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</span>';
+    const initial = escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase());
+    if (url) return '<img class="' + cls + '" src="' + escapeHTML(url) + '" alt="" loading="lazy" data-fallback="' + initial + '" data-fallback-class="' + fallback + '" onerror="const s=document.createElement(\'span\');s.className=this.dataset.fallbackClass;s.textContent=this.dataset.fallback;this.replaceWith(s)">';
+    return '<span class="' + fallback + '">' + initial + '</span>';
   }
   function cardMarkup(server, index) {
     const tags = (server.tags || []).slice(0,4).map(tag => '<span class="card-tag">#' + escapeHTML(tag) + '</span>').join("");
@@ -200,7 +201,11 @@
       if (userName) userName.textContent = currentDisplayName();
       const avatar = currentAvatar();
       const userAvatar = $("#userAvatar");
-      if (userAvatar) userAvatar.src = avatar || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
+      if (userAvatar) {
+        const fallbackAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='20' fill='%236269e8'/%3E%3Ctext x='50%25' y='57%25' text-anchor='middle' font-size='20' fill='white'%3EH%3C/text%3E%3C/svg%3E";
+        userAvatar.onerror = () => { userAvatar.onerror = null; userAvatar.src = fallbackAvatar; };
+        userAvatar.src = avatar || fallbackAvatar;
+      }
       await loadAccountArea();
     } else {
       const accountPanel = $("#accountPanel");
