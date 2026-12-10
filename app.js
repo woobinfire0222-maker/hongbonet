@@ -60,7 +60,7 @@
     return "https://cdn.discordapp.com/icons/" + encodeURIComponent(guildId) + "/" + encodeURIComponent(icon) + "." + ext + "?size=128";
   }
   function coverMarkup(server) {
-    if (server.banner_url) return '<img src="' + escapeHTML(server.banner_url) + '" alt="" loading="lazy" onerror="this.remove()">';
+    if (server.banner_url) return '<img class="cover-banner-image" src="' + escapeHTML(server.banner_url) + '" alt="" loading="lazy" onerror="this.remove()">';
     const icon = avatarUrl(server.discord_guild_id, server.guild_icon);
     if (icon) return '<img class="cover-fallback-image" src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.remove()">';
     return '<span class="cover-letter">' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</span>';
