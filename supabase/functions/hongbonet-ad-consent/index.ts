@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const values = action === "consented"
       ? {user_id:auth.user.id,discord_user_id:discordId,is_subscribed:true,consented_at:now,withdrawn_at:null,terms_version:VERSION,updated_at:now}
       : {user_id:auth.user.id,discord_user_id:discordId,is_subscribed:false,withdrawn_at:now,terms_version:VERSION,updated_at:now};
-    const {error:saveError} = await admin.from("hongbonet_ad_subscriptions").upsert(values,{onConflict:"user_id"});
+    const {error:saveError} = await admin.from("hongbonet_ad_subscriptions").upsert(values,{onConflict:"discord_user_id"});
     if (saveError) throw saveError;
 
     const {error:logError} = await admin.from("hongbonet_ad_consent_logs").insert({
@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
     if (logError) console.error("hongbonet-ad-consent log:",logError.message);
     return reply({ok:true,action,updated_at:now},200,origin);
   } catch (error) {
-    console.error("hongbonet-ad-consent:",error instanceof Error?error.message:"unknown error");
+    console.error("hongbonet-ad-consent:",JSON.stringify(error, Object.getOwnPropertyNames(error as object)));
     return reply({error:"수신 설정을 저장하지 못했습니다. 잠시 후 다시 시도해 주세요."},500,origin);
   }
 });
