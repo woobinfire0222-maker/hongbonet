@@ -92,8 +92,10 @@ Deno.serve(async (req: Request) => {
     const { data:inserted, error:insertError } = await adminClient.from("hongbonet_servers").insert({
       discord_guild_id:guildId,
       owner_user_id:user.id,
-      guild_name:String(guild.name || "Discord 서버").slice(0,100),
-      guild_icon:guild.icon || null,
+      guild_name:String(botGuild.name || guild.name || "Discord 서버").slice(0,100),
+      guild_icon:botGuild.icon ?? guild.icon ?? null,
+      member_count:Number.isFinite(botGuild.approximate_member_count) ? botGuild.approximate_member_count : null,
+      bot_in_server:true,
       short_description:shortDescription,
       description,
       invite_url:inviteUrl,
