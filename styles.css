@@ -258,3 +258,4 @@ a{color:inherit;text-decoration:none}
 .card-cover img.cover-fallback-image{filter:blur(13px) brightness(.72);transform:scale(1.18);opacity:.88}
 
 .legal-disclaimer{max-width:1120px;margin:22px auto 0;padding-top:17px;border-top:1px solid rgba(120,125,135,.16);color:#9297a1;font-size:10px;line-height:1.8;letter-spacing:0}.legal-disclaimer strong{display:block;margin-bottom:5px;color:#777e89;font-size:10px;font-weight:700}.legal-disclaimer p{margin:3px 0}.legal-disclaimer a{color:inherit;text-decoration:underline}
+.legal-disclaimer{max-width:1120px;margin:22px auto 0;padding-top:17px;border-top:1px solid rgba(120,125,135,.16);color:#9297a1;font-size:10px;line-height:1.8;letter-spacing:0}.legal-disclaimer strong{display:block;margin-bottom:5px;color:#777e89;font-size:10px;font-weight:700}.legal-disclaimer p{margin:3px 0}
