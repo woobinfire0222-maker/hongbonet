@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./styles.css?v=20261210-orange">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
   <script src="./config.js"></script>
-  <script src="./app.js?v=20261210-live-server-profile" defer></script>
+  <script src="./app.js?v=20261210-botstats" defer></script>
 </head>
 <body>
   <div class="topline"><span></span></div>
@@ -143,7 +143,7 @@
       <div id="registerLoginGate" class="login-gate"><div class="gate-symbol">H</div><h3>Discord 로그인이 필요합니다.</h3><p>서버 소유자 또는 관리자 권한이 있는 계정으로 로그인해야 합니다.</p><button class="button button-primary" id="registerLogin">Discord로 계속하기 ↗</button></div>
       <form id="registerForm" class="registration-form hidden">
         <div class="form-section-title"><span>01</span> 등록할 서버</div>
-        <div class="guild-picker"><div class="guild-picker-copy"><strong>관리 권한이 있는 서버</strong><span>Discord 계정에서 서버 목록을 가져옵니다.</span></div><button class="button button-outline button-small" type="button" id="loadGuilds">서버 목록 불러오기</button></div>
+        <div class="guild-picker"><div class="guild-picker-copy"><strong>관리 권한이 있는 서버</strong><span>홍보넷 봇이 참여 중인 서버만 등록할 수 있습니다.</span></div><button class="button button-outline button-small" type="button" id="loadGuilds">서버 목록 불러오기</button></div><div class="bot-invite-prompt"><span>아직 홍보넷 봇이 없다면 먼저 서버에 추가해 주세요.</span><a class="button button-quiet button-small hidden" id="inviteHongbonetBot" href="#" target="_blank" rel="noopener noreferrer">홍보넷 봇 추가하기 ↗</a><small id="botInviteLoading">봇 초대 링크를 불러오는 중입니다.</small></div>
         <select id="guildSelect" required><option value="">서버 목록을 먼저 불러오세요</option></select>
         <div class="form-section-title"><span>02</span> 서버 소개</div>
         <label class="field-label">한 줄 소개 <span>8–160자</span><input id="shortDescription" maxlength="160" minlength="8" required placeholder="이 서버를 한 문장으로 소개해 주세요."></label>
