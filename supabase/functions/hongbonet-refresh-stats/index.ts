@@ -8,6 +8,11 @@ function reply(body: unknown, status: number, origin: string) {
   if (origin && allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
   return new Response(JSON.stringify(body), {status, headers});
 }
+function cdnAsset(kind:string, guildId:string, hash:string|null, size:number) {
+  if (!hash) return null;
+  const ext = hash.startsWith("a_") ? "gif" : "png";
+  return "https://cdn.discordapp.com/" + kind + "/" + encodeURIComponent(guildId) + "/" + encodeURIComponent(hash) + "." + ext + "?size=" + size;
+}
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
   if (req.method === "OPTIONS") return reply({ok:true}, 200, origin);
@@ -17,9 +22,16 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json();
     const ids = Array.isArray(body.guild_ids) ? [...new Set(body.guild_ids.map((v:unknown)=>String(v)))].filter((v:string)=>/^\d{17,20}$/.test(v)).slice(0,80) : [];
-    if (!ids.length) return reply({servers:[]}, 200, origin);
+    const meResponse = await fetch("https://discord.com/api/v10/users/@me", {headers:{Authorization:"Bot "+botToken}});
+    if (!meResponse.ok) {
+      console.error("hongbonet-refresh-stats bot identity check", meResponse.status);
+      return reply({error:"홍보넷 봇 인증을 확인하지 못했습니다."}, 503, origin);
+    }
+    const botUser = await meResponse.json();
+    const botInviteUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(botUser.id) + "&scope=bot%20applications.commands&permissions=0";
+    if (!ids.length) return reply({servers:[],bot_invite_url:botInviteUrl}, 200, origin);
     const admin = createClient(supabaseUrl, serviceKey, {auth:{persistSession:false,autoRefreshToken:false}});
-    const {data:rows,error} = await admin.from("hongbonet_servers").select("id,discord_guild_id,guild_name,guild_icon,member_count").in("discord_guild_id", ids).eq("status","approved").eq("is_public",true);
+    const {data:rows,error} = await admin.from("hongbonet_servers").select("id,discord_guild_id,guild_name,guild_icon,banner_url,member_count").in("discord_guild_id", ids).eq("status","approved").eq("is_public",true);
     if (error) throw error;
     const results: any[] = [];
     for (let i=0;i<(rows || []).length;i+=4) {
@@ -34,14 +46,21 @@ Deno.serve(async (req: Request) => {
           return {...row,bot_in_server:null};
         }
         const guild = await response.json();
-        const patch = {guild_name:String(guild.name || row.guild_name).slice(0,100),guild_icon:guild.icon ?? null,member_count:Number.isFinite(guild.approximate_member_count) ? guild.approximate_member_count : null,bot_in_server:true};
+        const banner = cdnAsset("banners",row.discord_guild_id,guild.banner || guild.splash || guild.discovery_splash,1024);
+        const patch = {
+          guild_name:String(guild.name || row.guild_name).slice(0,100),
+          guild_icon:guild.icon ?? null,
+          member_count:Number.isFinite(guild.approximate_member_count) ? guild.approximate_member_count : null,
+          banner_url:row.banner_url || banner,
+          bot_in_server:true
+        };
         const {error:updateError} = await admin.from("hongbonet_servers").update(patch).eq("id",row.id);
         if (updateError) console.error("hongbonet-refresh-stats database update", row.discord_guild_id, updateError.message);
         return {...row,...patch};
       }));
       results.push(...batch);
     }
-    return reply({servers:results}, 200, origin);
+    return reply({servers:results,bot_invite_url:botInviteUrl}, 200, origin);
   } catch (error) {
     console.error("hongbonet-refresh-stats", error instanceof Error ? error.message : "unknown");
     return reply({error:"서버 정보를 갱신하지 못했습니다."}, 500, origin);
