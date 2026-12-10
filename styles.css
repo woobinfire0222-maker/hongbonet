@@ -244,3 +244,7 @@ a{color:inherit;text-decoration:none}
 .modal-backdrop{padding:9px}.modal{padding:23px 19px;border-radius:20px;max-height:94vh}.modal-wide{padding:23px 18px}.modal-head h2{font-size:29px}.form-grid{grid-template-columns:1fr;gap:0}.guild-picker{align-items:flex-start;flex-direction:column}.guild-picker .button{width:100%}.detail-body{padding:45px 22px 24px}.detail-body h2{font-size:25px}.detail-cover{height:160px}.detail-stats{gap:13px;flex-wrap:wrap}.detail-actions{flex-direction:column}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* HONGBONET official logo */
+.brand-logo-image{display:block;width:42px;height:42px;flex:none;object-fit:contain;background:#fff;border-radius:8px;padding:2px;}
+@media(max-width:720px){.brand-logo-image{width:38px;height:38px;}}
