@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
   try {
     const body = await req.json();
     const ids = Array.isArray(body.guild_ids) ? [...new Set(body.guild_ids.map((v:unknown)=>String(v)))].filter((v:string)=>/^\d{17,20}$/.test(v)).slice(0,80) : [];
-    const candidateIds = Array.isArray(body.candidate_guild_ids) ? [...new Set(body.candidate_guild_ids.map((v:unknown)=>String(v)))].filter((v:string)=>/^\d{17,20}$/.test(v)).slice(0,100) : [];
+    const candidateIds = Array.isArray(body.candidate_guild_ids) ? [...new Set(body.candidate_guild_ids.map((v:unknown)=>String(v)))].filter((v:string)=>/^\d{17,20}$/.test(v)).slice(0,200) : [];
     const meResponse = await fetch("https://discord.com/api/v10/users/@me", {headers:{Authorization:"Bot "+botToken}});
     if (!meResponse.ok) {
       console.error("hongbonet-refresh-stats bot identity check", meResponse.status);
