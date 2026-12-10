@@ -284,7 +284,7 @@
           return guild.owner === true || (perms & (1n << 3n)) !== 0n;
         } catch { return guild.owner === true; }
       });
-      const candidateIds = manageable.map(guild => String(guild.id)).filter(id => /^\\d{17,20}$/.test(id)).slice(0, 100);
+      const candidateIds = manageable.map(guild => String(guild.id)).filter(id => /^\d{17,20}$/.test(id)).slice(0, 100);
       const { data: botCheck, error: botCheckError } = await supabase.functions.invoke("hongbonet-refresh-stats", {
         body: { guild_ids: [], candidate_guild_ids: candidateIds }
       });
