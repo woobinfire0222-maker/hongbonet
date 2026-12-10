@@ -83,6 +83,23 @@ Deno.serve(async (req: Request) => {
     catch { /* Invalid permission data never grants access. */ }
     if (!hasAdminPermission) return response({ error:"해당 서버의 소유자 또는 관리자 권한이 필요합니다." }, 403, origin);
 
+    const botToken = Deno.env.get("DISCORD_BOT_TOKEN") || Deno.env.get("DISCORD_TOKEN") || Deno.env.get("BOT_TOKEN") || "";
+    if (!botToken) {
+      console.error("hongbonet-register: Discord bot token secret is not configured");
+      return response({ error:"홍보넷 봇 연결 상태를 확인할 수 없습니다. 관리자에게 문의해 주세요." }, 503, origin);
+    }
+    const botGuildResponse = await fetch("https://discord.com/api/v10/guilds/" + encodeURIComponent(guildId) + "?with_counts=true", {
+      headers:{ Authorization:"Bot " + botToken },
+    });
+    if (botGuildResponse.status === 404) {
+      return response({ error:"홍보넷 봇이 해당 서버에 없습니다. 먼저 홍보넷 봇을 서버에 초대한 뒤 다시 등록해 주세요." }, 403, origin);
+    }
+    if (!botGuildResponse.ok) {
+      console.error("hongbonet-register: bot guild verification failed", botGuildResponse.status);
+      return response({ error:"홍보넷 봇의 서버 참여 여부를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요." }, 503, origin);
+    }
+    const botGuild = await botGuildResponse.json();
+
     const adminClient = createClient(supabaseUrl, serviceKey, { auth:{ persistSession:false, autoRefreshToken:false } });
     const { data:existing, error:existingError } = await adminClient.from("hongbonet_servers")
       .select("id,owner_user_id").eq("discord_guild_id", guildId).maybeSingle();
