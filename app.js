@@ -276,15 +276,31 @@
         throw new Error("Discord 서버 목록을 불러오지 못했습니다.");
       }
       const guilds = await response.json();
-      state.guilds = guilds.filter(guild => {
+      const manageable = guilds.filter(guild => {
         try {
           const perms = BigInt(guild.permissions || "0");
           return guild.owner === true || (perms & (1n << 3n)) !== 0n;
         } catch { return guild.owner === true; }
-      }).sort((a,b) => a.name.localeCompare(b.name, "ko"));
+      });
+      const candidateIds = manageable.map(guild => String(guild.id)).filter(id => /^\\d{17,20}$/.test(id)).slice(0, 100);
+      const { data: botCheck, error: botCheckError } = await supabase.functions.invoke("hongbonet-refresh-stats", {
+        body: { guild_ids: [], candidate_guild_ids: candidateIds }
+      });
+      if (botCheckError || !Array.isArray(botCheck?.bot_guild_ids)) {
+        throw new Error("홍보넷 봇 참여 여부를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+      const present = new Set(botCheck.bot_guild_ids.map(String));
+      state.guilds = manageable.filter(guild => present.has(String(guild.id))).sort((a,b) => a.name.localeCompare(b.name, "ko"));
+      const inviteLink = document.getElementById("inviteHongbonetBot");
+      const inviteLoading = document.getElementById("botInviteLoading");
+      if (inviteLink && botCheck.bot_invite_url) {
+        inviteLink.href = botCheck.bot_invite_url;
+        inviteLink.classList.remove("hidden");
+        if (inviteLoading) inviteLoading.classList.add("hidden");
+      }
       $("#guildSelect").innerHTML = '<option value="">등록할 서버를 선택하세요</option>' + state.guilds.map(guild => '<option value="' + escapeHTML(guild.id) + '">' + escapeHTML(guild.name) + (guild.owner ? " · 소유자" : " · 관리자") + '</option>').join("");
-      if (!state.guilds.length) toast("관리자 권한이 확인된 서버가 없습니다.");
-      else toast(state.guilds.length + "개의 서버를 불러왔습니다.");
+      if (!state.guilds.length) toast("홍보넷 봇이 추가된 관리 서버가 없습니다. 먼저 봇을 초대해 주세요.");
+      else toast(state.guilds.length + "개의 홍보넷 봇 연결 서버를 불러왔습니다.");
     } catch (error) {
       toast(error.message);
     } finally {
