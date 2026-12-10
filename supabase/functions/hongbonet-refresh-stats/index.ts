@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const botToken = Deno.env.get("DISCORD_BOT_TOKEN") || Deno.env.get("DISCORD_TOKEN") || Deno.env.get("BOT_TOKEN") || "";
 const allowedOrigins = new Set(["https://hongbonet.tendsite.shop","https://woobinfire0222-maker.github.io","http://localhost:5500","http://127.0.0.1:5500"]);
 function reply(body: unknown, status: number, origin: string) {
@@ -29,7 +30,14 @@ Deno.serve(async (req: Request) => {
       return reply({error:"홍보넷 봇 인증을 확인하지 못했습니다."}, 503, origin);
     }
     const botUser = await meResponse.json();
-    const botInviteUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(botUser.id) + "&scope=bot%20applications.commands&permissions=0";
+    const botInviteUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(botUser.id) + "&scope=bot%20applications.commands&permissions=84992";
+    if (candidateIds.length) {
+      const accessToken = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      if (!accessToken) return reply({error:"Discord 로그인이 필요합니다."}, 401, origin);
+      const authClient = createClient(supabaseUrl, anonKey, {auth:{persistSession:false,autoRefreshToken:false}});
+      const {data:authData,error:authError} = await authClient.auth.getUser(accessToken);
+      if (authError || !authData.user) return reply({error:"로그인 세션을 확인할 수 없습니다."}, 401, origin);
+    }
     const botGuildIds: string[] = [];
     for (let i=0;i<candidateIds.length;i+=4) {
       const batch = await Promise.all(candidateIds.slice(i,i+4).map(async (guildId:string) => {
