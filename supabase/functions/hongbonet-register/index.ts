@@ -116,7 +116,7 @@ Deno.serve(async (req: Request) => {
       short_description:shortDescription,
       description,
       invite_url:inviteUrl,
-      banner_url:bannerUrl,
+      banner_url:bannerUrl || (botGuild.banner ? "https://cdn.discordapp.com/banners/" + guildId + "/" + botGuild.banner + "." + (botGuild.banner.startsWith("a_") ? "gif" : "png") + "?size=1024" : null),
       category,
       tags,
       status:"approved",
