@@ -68,7 +68,7 @@
     const icon = avatarUrl(server.discord_guild_id, server.guild_icon);
     const initial = escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase());
     const visual = icon
-      ? '<img class="cover-center-icon" src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'grid\\'"><span class="cover-center-fallback" style="display:none">' + initial + '</span>'
+      ? '<img class="cover-center-icon" src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.classList.add(&quot;image-failed&quot;)"><span class="cover-center-fallback">' + initial + '</span>'
       : '<span class="cover-center-fallback">' + initial + '</span>';
     return '<div class="cover-color" style="--cover-color:' + color + '">' + visual + '</div>';
   }
