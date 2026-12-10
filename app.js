@@ -121,12 +121,10 @@
     state.servers = data || [];
     renderServers();
     refreshVisibleServerStats(state.servers).catch(error => console.warn("HONGBONET server stats refresh:", error));
-    refreshVisibleServerStats(state.servers).catch(error => console.warn("HONGBONET server stats refresh:", error));
   }
 
   async function refreshVisibleServerStats(servers) {
     const ids = [...new Set((servers || []).filter(server => server.discord_guild_id).map(server => String(server.discord_guild_id)))].slice(0, 80);
-    if (!ids.length) return;
     const { data, error } = await supabase.functions.invoke("hongbonet-refresh-stats", { body: { guild_ids: ids } });
     if (error) {
       console.warn("서버 인원수 갱신 실패:", error);
@@ -135,26 +133,11 @@
     const refreshed = new Map((data?.servers || []).map(item => [String(item.discord_guild_id), item]));
     state.servers = state.servers.map(server => {
       const live = refreshed.get(String(server.discord_guild_id));
-      return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server } : server;
+      return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server, banner_url: live.banner_url || server.banner_url } : server;
     });
     renderServers();
   }
 
-  async function refreshVisibleServerStats(servers) {
-    const ids = [...new Set((servers || []).filter(server => server.discord_guild_id).map(server => String(server.discord_guild_id)))].slice(0, 80);
-    if (!ids.length) return;
-    const { data, error } = await supabase.functions.invoke("hongbonet-refresh-stats", { body: { guild_ids: ids } });
-    if (error) {
-      console.warn("서버 인원수 갱신 실패:", error);
-      return;
-    }
-    const refreshed = new Map((data?.servers || []).map(item => [String(item.discord_guild_id), item]));
-    state.servers = state.servers.map(server => {
-      const live = refreshed.get(String(server.discord_guild_id));
-      return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server } : server;
-    });
-    renderServers();
-  }
 
   async function loginWithDiscord() {
     const { error } = await supabase.auth.signInWithOAuth({
