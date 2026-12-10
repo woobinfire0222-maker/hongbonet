@@ -32,7 +32,7 @@ Deno.serve(async (req: Request) => {
     const botUser = await meResponse.json();
     const botInviteUrl = "https://discord.com/oauth2/authorize?client_id=" + encodeURIComponent(botUser.id) + "&scope=bot%20applications.commands&permissions=84992";
     if (candidateIds.length) {
-      const accessToken = (req.headers.get("authorization") || "").replace(/^Bearer\\s+/i, "");
+      const accessToken = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!accessToken) return reply({error:"Discord 로그인이 필요합니다."}, 401, origin);
       const authClient = createClient(supabaseUrl, anonKey, {auth:{persistSession:false,autoRefreshToken:false}});
       const {data:authData,error:authError} = await authClient.auth.getUser(accessToken);
