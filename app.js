@@ -119,6 +119,23 @@
     }
     state.servers = data || [];
     renderServers();
+    refreshVisibleServerStats(state.servers).catch(error => console.warn("HONGBONET server stats refresh:", error));
+  }
+
+  async function refreshVisibleServerStats(servers) {
+    const ids = [...new Set((servers || []).filter(server => server.discord_guild_id).map(server => String(server.discord_guild_id)))].slice(0, 80);
+    if (!ids.length) return;
+    const { data, error } = await supabase.functions.invoke("hongbonet-refresh-stats", { body: { guild_ids: ids } });
+    if (error) {
+      console.warn("서버 인원수 갱신 실패:", error);
+      return;
+    }
+    const refreshed = new Map((data?.servers || []).map(item => [String(item.discord_guild_id), item]));
+    state.servers = state.servers.map(server => {
+      const live = refreshed.get(String(server.discord_guild_id));
+      return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server } : server;
+    });
+    renderServers();
   }
 
   async function loginWithDiscord() {
@@ -138,12 +155,20 @@
   }
   function currentDisplayName() {
     const meta = state.user?.user_metadata || {};
-    return meta.global_name || meta.full_name || meta.name || meta.preferred_username || "Discord 사용자";
+    const identityData = (state.user?.identities || []).find(item => item.provider === "discord")?.identity_data || {};
+    return meta.global_name || meta.full_name || meta.name || meta.preferred_username || identityData.global_name || identityData.username || "Discord 사용자";
   }
   function currentAvatar() {
     const meta = state.user?.user_metadata || {};
-    if (meta.avatar_url) return meta.avatar_url;
-    if (meta.avatar && meta.provider_id) return "https://cdn.discordapp.com/avatars/" + meta.provider_id + "/" + meta.avatar + ".png?size=96";
+    if (meta.avatar_url || meta.picture) return meta.avatar_url || meta.picture;
+    const identity = (state.user?.identities || []).find(item => item.provider === "discord");
+    const identityData = identity?.identity_data || {};
+    const userId = meta.provider_id || meta.sub || identityData.provider_id || identityData.sub || identityData.id;
+    const avatarHash = meta.avatar || identityData.avatar;
+    if (userId && avatarHash) {
+      const extension = String(avatarHash).startsWith("a_") ? "gif" : "png";
+      return "https://cdn.discordapp.com/avatars/" + encodeURIComponent(userId) + "/" + encodeURIComponent(avatarHash) + "." + extension + "?size=96";
+    }
     return "";
   }
   async function syncAuth(session) {
