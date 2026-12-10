@@ -136,6 +136,15 @@
       return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server, banner_url: live.banner_url || server.banner_url } : server;
     });
     renderServers();
+    const inviteLink = document.getElementById("inviteHongbonetBot");
+    const inviteLoading = document.getElementById("botInviteLoading");
+    if (inviteLink && data?.bot_invite_url) {
+      inviteLink.href = data.bot_invite_url;
+      inviteLink.classList.remove("hidden");
+      if (inviteLoading) inviteLoading.classList.add("hidden");
+    } else if (inviteLoading) {
+      inviteLoading.textContent = "봇 초대 링크를 불러오지 못했습니다. 새로고침해 주세요.";
+    }
   }
 
 
