@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%236269e8%22/%3E%3Cpath d=%22M15 43V21h8l9 12 9-12h8v22h-8V33l-9 11-9-11v10z%22 fill=%22white%22/%3E%3C/svg%3E"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6269e8">
+<meta charset="utf-8"><link rel="icon" href="./3.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6269e8">
 <meta name="description" content="홍보넷 Discord 광고 DM 수신을 차단하거나 수신 상태를 확인할 수 있습니다.">
 <link rel="canonical" href="https://hongbonet.tendsite.shop/ads.html">
 <title>광고 수신 설정 — 홍보넷</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./ads.css?v=20261209-ui2">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="./config.js"></script><script src="./ads.js?v=20261209-consent-fix1" defer></script>
+<link rel="stylesheet" href="./styles.css?v=20261210-logo3"><link rel="stylesheet" href="./ads.css?v=20261210-actions-logo">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="./config.js"></script><script src="./ads.js?v=20261210-actions-fix" defer></script>
 </head>
 <body class="ads-page">
 <div class="topline"><span></span></div>
-<header class="site-header ads-header"><a class="brand" href="./"><span class="brand-mark"><i></i><i></i><i></i></span><span class="brand-name">홍보넷</span><span class="brand-en">HONGBONET</span></a><a class="ads-back-link" href="./">홍보넷으로 돌아가기 ↗</a></header>
+<header class="site-header ads-header"><a class="brand" href="./"><img class="brand-logo-image" src="./3.png" alt="홍보넷 로고"><span class="brand-name">홍보넷</span><span class="brand-en">HONGBONET</span></a><a class="ads-back-link" href="./">홍보넷으로 돌아가기 ↗</a></header>
 <main class="ads-main ads-optout-main">
 <section class="ads-intro"><div class="ads-eyebrow"><span></span> HONGBONET · MESSAGE SETTINGS</div><h1>광고 DM,<br><em>차단할 수 있습니다.</em></h1><p>홍보넷에서 발송하는 서버 소개 광고 DM을 더 이상 받고 싶지 않다면 아래에서 Discord 계정으로 로그인한 뒤 수신을 차단할 수 있습니다.</p></section>
 <section class="ads-optout-panel">
@@ -24,16 +24,7 @@
 <div class="subscription-status" id="subscriptionStatus"><span class="status-dot"></span><div><strong>상태 확인 중</strong><small>저장된 설정을 확인하고 있습니다.</small></div></div>
 <div class="optout-active hidden" id="optoutActive"><span class="optout-check">✓</span><div><strong>광고 수신이 활성화되어 있습니다.</strong><small>아래 버튼을 누르면 이후 광고 DM이 차단됩니다.</small></div></div>
 <button class="button button-primary ads-withdraw-action hidden" id="adsWithdraw">광고 DM 수신 차단 <span>↗</span></button>
-<div class="ads-terms-overlay hidden" id="adsTerms" role="dialog" aria-modal="true" aria-labelledby="adsTermsTitle"><div class="ads-terms-dialog"><button class="ads-terms-close" id="adsTermsClose" aria-label="닫기">×</button><span class="optout-kicker">BEFORE YOU BLOCK</span><h3 id="adsTermsTitle">차단 전 확인 사항</h3><p class="ads-terms-lead">광고 수신을 차단하면 아래 내용이 적용됩니다. 8개 항목을 모두 확인해 주세요.</p><div class="ads-terms-list">
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>01 · 계정 전체에 적용</b><small>차단은 지금 로그인한 Discord 계정 전체에 적용되며, 특정 서버에만 적용되지 않습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>02 · 이후 광고 DM 중단</b><small>차단이 완료되면 홍보넷에서 보내는 이후 광고 DM을 받지 않습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>03 · 기존 메시지는 유지</b><small>이미 받은 광고 DM은 자동으로 삭제되거나 회수되지 않습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>04 · 다른 메시지에는 영향 없음</b><small>홍보넷 광고 수신만 차단되며 Discord의 일반 메시지 수신에는 영향이 없습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>05 · 서버 이용은 계속 가능</b><small>광고를 차단해도 홍보넷 웹사이트와 관련 서비스 이용은 제한되지 않습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>06 · 서버별 개별 차단 아님</b><small>특정 홍보 서버 하나가 아니라 홍보넷 광고 발송 전체에 적용됩니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>07 · 언제든 다시 동의 가능</b><small>원한다면 나중에 이 페이지에서 광고 수신을 다시 켤 수 있습니다.</small></span></label>
-<label class="ads-term"><input type="checkbox" class="ads-term-check"><span><b>08 · 차단은 즉시 반영</b><small>차단 요청이 정상 처리되면 해당 계정은 광고 발송 대상에서 제외됩니다.</small></span></label>
-</div><p class="ads-terms-progress" id="adsTermsProgress">0 / 8개 확인</p><div class="ads-terms-actions"><button type="button" class="ads-terms-cancel" id="adsTermsCancel">돌아가기</button><button type="button" class="ads-terms-confirm" id="adsTermsConfirm" disabled>8개 항목 확인 후 차단</button></div></div></div>
+iv>
 <div class="optout-done hidden" id="optoutDone"><strong>현재 광고 수신이 꺼져 있습니다.</strong><p>광고를 다시 받고 싶다면 아래 버튼을 눌러 직접 동의해 주세요.</p></div>
 <button class="button button-primary ads-withdraw-action hidden" id="adsConsent">광고 다시 받기 <span>↗</span></button>
 <p class="ads-consent-note hidden" id="adsConsentNote">누르면 이 Discord 계정으로 홍보넷의 서버 소개 광고 DM을 다시 받게 됩니다. 광고는 최대 2시간 간격으로 발송됩니다.</p>
