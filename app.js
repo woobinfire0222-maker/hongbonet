@@ -60,10 +60,17 @@
     return "https://cdn.discordapp.com/icons/" + encodeURIComponent(guildId) + "/" + encodeURIComponent(icon) + "." + ext + "?size=128";
   }
   function coverMarkup(server) {
-    if (server.banner_url) return '<img class="cover-banner-image" src="' + escapeHTML(server.banner_url) + '" alt="" loading="lazy" onerror="this.remove()">';
+    const colors = ["#ef8745","#477be7","#8059d6","#20a18b","#d45d91","#2798b8","#d5a42d","#d96b5d"];
+    const key = String(server.discord_guild_id || server.id || server.guild_name || "hongbonet");
+    let hash = 0;
+    for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+    const color = colors[hash % colors.length];
     const icon = avatarUrl(server.discord_guild_id, server.guild_icon);
-    if (icon) return '<img class="cover-fallback-image" src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.remove()">';
-    return '<span class="cover-letter">' + escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase()) + '</span>';
+    const initial = escapeHTML((server.guild_name || "H").slice(0,1).toUpperCase());
+    const visual = icon
+      ? '<img class="cover-center-icon" src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;cover-center-fallback&quot;>' + initial + '</span>\'">'
+      : '<span class="cover-center-fallback">' + initial + '</span>';
+    return '<div class="cover-color" style="--cover-color:' + color + '">' + visual + '</div>';
   }
   function avatarMarkup(server, detail = false) {
     const cls = detail ? "detail-avatar" : "server-avatar";
@@ -77,7 +84,7 @@
     const tags = (server.tags || []).slice(0,4).map(tag => '<span class="card-tag">#' + escapeHTML(tag) + '</span>').join("");
     const memberLabel = server.member_count == null ? "멤버 정보 없음" : "멤버 <b>" + formatNumber(server.member_count) + "</b>";
     return '<article class="server-card" data-server-id="' + escapeHTML(server.id) + '" style="animation-delay:' + Math.min(index * 45, 360) + 'ms">' +
-      '<div class="card-cover">' + coverMarkup(server) + avatarMarkup(server) + '</div>' +
+      '<div class="card-cover">' + coverMarkup(server) + '</div>' +
       '<div class="card-body"><div class="card-meta"><span class="card-category">' + escapeHTML(server.category) + '</span><span class="card-bump">' + escapeHTML(relativeTime(server.last_bump_at)) + '</span></div>' +
       '<h3>' + escapeHTML(server.guild_name) + '</h3><p class="card-description">' + escapeHTML(server.short_description) + '</p>' +
       '<div class="card-tags">' + tags + '</div><div class="card-bottom"><span class="card-members">' + memberLabel + '</span><div class="card-actions"><a class="card-join" href="' + escapeHTML(server.invite_url) + '" target="_blank" rel="noopener noreferrer">바로 참가하기 ↗</a><button class="card-open" data-open-detail="' + escapeHTML(server.id) + '">정보 보기</button></div></div></div></article>';
