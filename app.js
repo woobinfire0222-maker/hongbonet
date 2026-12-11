@@ -355,6 +355,7 @@
     if (!validHttpUrl(banner)) { errorBox.textContent = "배너 URL은 http 또는 https 주소여야 합니다."; return; }
     if (!existing && !$("#publicConsent").checked) { errorBox.textContent = "공개 동의가 필요합니다."; return; }
     if (!$("#termsConsent")?.checked) { errorBox.textContent = "이용약관과 서버 등록·운영 정책에 동의해 주세요."; return; }
+    if (!existing && !$("#dmConsent")?.checked) { errorBox.textContent = "서버 구성원에게 홍보 관련 DM이 발송될 수 있다는 안내를 확인해 주세요."; return; }
 
     const payload = {
       discord_guild_id: guildId,
