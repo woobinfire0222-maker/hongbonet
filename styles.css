@@ -284,3 +284,11 @@ a{color:inherit;text-decoration:none}
 .legal-footer{padding:25px 7vw 30px;border-top:1px solid #e8e2dc;color:#989ca6;font-size:11px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .legal-footer a{color:inherit}
 @media(max-width:720px){.legal-hero{padding:58px 22px 38px}.legal-wrap{padding:35px 22px 65px}.legal-section h2{font-size:19px}.legal-section p,.legal-section li{font-size:13px}.legal-footer{padding:22px}}
+
+
+/* Registration DM disclosure */
+.registration-dm-notice{margin:0 0 22px;padding:17px 19px;border:1px solid rgba(210,122,53,.38);border-radius:18px;background:linear-gradient(135deg,rgba(255,239,220,.9),rgba(255,248,238,.72));color:#5b3820}
+.registration-dm-notice strong{display:block;font-size:14px;font-weight:800;letter-spacing:-.02em}
+.registration-dm-notice p{margin:7px 0 0;font-size:13px;line-height:1.7;color:#76563d}
+.dm-consent{margin-top:10px}
+@media(prefers-color-scheme:dark){.registration-dm-notice{background:rgba(210,122,53,.12);border-color:rgba(210,122,53,.4);color:#f4c99f}.registration-dm-notice p{color:#e0b991}}
