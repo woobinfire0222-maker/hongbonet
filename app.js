@@ -264,6 +264,7 @@
       $("#tagsInput").value = (listing.tags || []).join(", ");
       $("#bannerUrl").value = listing.banner_url || "";
       $("#publicConsent").checked = true;
+      $("#termsConsent").checked = true;
     } else {
       $("#guildSelect").disabled = false;
       $("#loadGuilds")?.classList.remove("hidden");
@@ -353,6 +354,7 @@
     if (!validInvite(invite)) { errorBox.textContent = "Discord 초대 링크를 올바르게 입력해 주세요."; return; }
     if (!validHttpUrl(banner)) { errorBox.textContent = "배너 URL은 http 또는 https 주소여야 합니다."; return; }
     if (!existing && !$("#publicConsent").checked) { errorBox.textContent = "공개 동의가 필요합니다."; return; }
+    if (!$("#termsConsent")?.checked) { errorBox.textContent = "이용약관과 서버 등록·운영 정책에 동의해 주세요."; return; }
 
     const payload = {
       discord_guild_id: guildId,
