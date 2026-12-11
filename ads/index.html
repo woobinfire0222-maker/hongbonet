@@ -1,2 +1,37 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title><script>location.replace("about:blank");</script></head><body></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><link rel="icon" href="./3.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#d27a35">
+<meta name="description" content="홍보넷 Discord 광고 DM 수신을 차단하거나 수신 상태를 확인할 수 있습니다.">
+<link rel="canonical" href="https://hongbonet.tendsite.shop/ads.html">
+<title>광고 수신 설정 — 홍보넷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Pretendard:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=color-recovery-20261210"><link rel="stylesheet" href="./ads.css?v=20261210-orange">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script><script src="./config.js"></script><script src="./ads.js?v=20261210-actions-fix" defer></script>
+</head>
+<body class="ads-page">
+<div class="topline"><span></span></div>
+<header class="site-header ads-header"><a class="brand" href="./"><img class="brand-logo-image" src="./3.png" alt="홍보넷 로고"><span class="brand-name">홍보넷</span><span class="brand-en">HONGBONET</span></a><a class="ads-back-link" href="./">홍보넷으로 돌아가기 ↗</a></header>
+<main class="ads-main ads-optout-main">
+<section class="ads-intro"><div class="ads-eyebrow"><span></span> HONGBONET · MESSAGE SETTINGS</div><h1>광고 DM,<br><em>차단할 수 있습니다.</em></h1><p>홍보넷에서 발송하는 서버 소개 광고 DM을 더 이상 받고 싶지 않다면 아래에서 Discord 계정으로 로그인한 뒤 수신을 차단할 수 있습니다.</p></section>
+<section class="ads-optout-panel">
+<div class="optout-panel-copy"><span class="optout-kicker">YOUR MESSAGE PREFERENCES</span><h2>광고 수신 설정</h2><p>차단 버튼을 누르면 해당 Discord 계정은 이후 홍보넷 광고 발송 대상에서 제외됩니다. 별도의 사유나 추가 확인은 필요하지 않습니다.</p></div>
+<div class="ads-auth-state" id="adsAuthState"><div class="state-icon">↗</div><div><strong>Discord 로그인이 필요합니다.</strong><small>차단할 Discord 계정을 확인하기 위한 로그인입니다.</small></div></div>
+<button class="button button-primary ads-login-button" id="adsLogin">Discord로 로그인 <span>↗</span></button>
+<div class="ads-signed-in hidden" id="adsSignedIn">
+<div class="signed-profile"><img id="adsAvatar" alt=""><div><strong id="adsName">Discord 사용자</strong><small id="adsDiscordId"></small></div></div>
+<div class="subscription-status" id="subscriptionStatus"><span class="status-dot"></span><div><strong>상태 확인 중</strong><small>저장된 설정을 확인하고 있습니다.</small></div></div>
+<div class="optout-active hidden" id="optoutActive"><span class="optout-check">✓</span><div><strong>광고 수신이 활성화되어 있습니다.</strong><small>아래 버튼을 누르면 이후 광고 DM이 차단됩니다.</small></div></div>
+<button class="button button-primary ads-withdraw-action hidden" id="adsWithdraw">광고 DM 수신 차단 <span>↗</span></button>
+<div class="optout-done hidden" id="optoutDone"><strong>현재 광고 수신이 꺼져 있습니다.</strong><p>광고를 다시 받고 싶다면 아래 버튼을 눌러 직접 동의해 주세요.</p></div>
+<button class="button button-primary ads-withdraw-action hidden" id="adsConsent">광고 다시 받기 <span>↗</span></button>
+<p class="ads-consent-note hidden" id="adsConsentNote">누르면 이 Discord 계정으로 홍보넷의 서버 소개 광고 DM을 다시 받게 됩니다. 광고는 최대 2시간 간격으로 발송됩니다.</p>
+<button class="ads-logout-button" id="adsLogout">다른 계정으로 로그인</button>
+<p class="ads-action-message" id="adsMessage" role="status"></p>
+</div>
+<div class="ads-optout-foot"><span>차단은 이 Discord 계정에 적용됩니다.</span><span>이미 전달된 DM은 회수되지 않습니다.</span></div>
+</section>
+</main>
+<footer class="ads-footer"><span>© 2026 HONGBONET · TEND GROUP</span><a href="./">홍보넷 홈 ↗</a><div class="legal-disclaimer"><strong>상표권 및 서비스 면책 안내</strong><p>Discord 및 Discord 로고는 Discord Inc.의 상표입니다. 본 서비스는 Discord와 제휴·후원·승인 또는 공식적인 관련이 없는 독립 서비스이며, Discord의 공식 프로그램이나 인증 서비스가 아닙니다. Discord 명칭과 로고는 서비스 연동 및 식별 목적으로만 사용되며, 관련 권리는 각 소유자에게 있습니다.</p><p>웹사이트에 표시된 제3자 상표, 로고, 명칭 및 디자인은 각 권리자의 소유입니다. 해당 표시는 식별과 설명을 위한 것이며, 별도의 명시가 없는 한 제휴·후원·보증 또는 공식 인증을 의미하지 않습니다.</p></div></footer><div class="toast" id="toast" role="status"></div>
+</body></html>
