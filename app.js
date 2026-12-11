@@ -118,7 +118,7 @@
     $("#resultsState").textContent = "서버 목록을 불러오는 중";
     const { data, error } = await supabase.from("hongbonet_servers")
       .select("id,discord_guild_id,guild_name,guild_icon,short_description,description,invite_url,banner_url,category,tags,member_count,bot_in_server,bump_count,last_bump_at,created_at")
-      .eq("status", "approved").eq("is_public", true)
+      .eq("status", "approved").eq("is_public", true).eq("bot_in_server", true)
       .order("last_bump_at", { ascending:false, nullsFirst:false })
       .order("created_at", { ascending:false }).limit(300);
     if (error) {
@@ -140,10 +140,12 @@
       return;
     }
     const refreshed = new Map((data?.servers || []).map(item => [String(item.discord_guild_id), item]));
-    state.servers = state.servers.map(server => {
-      const live = refreshed.get(String(server.discord_guild_id));
-      return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server, banner_url: live.banner_url || server.banner_url } : server;
-    });
+    state.servers = state.servers
+      .map(server => {
+        const live = refreshed.get(String(server.discord_guild_id));
+        return live ? { ...server, guild_name: live.guild_name || server.guild_name, guild_icon: live.guild_icon ?? server.guild_icon, member_count: live.member_count ?? server.member_count, bot_in_server: live.bot_in_server, banner_url: live.banner_url || server.banner_url, removed: live.removed === true } : server;
+      })
+      .filter(server => server.bot_in_server === true && server.removed !== true);
     renderServers();
     const inviteLink = document.getElementById("inviteHongbonetBot");
     const inviteLoading = document.getElementById("botInviteLoading");
