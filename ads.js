@@ -36,14 +36,20 @@ function status(active,title,detail){
 }
 async function load(){
   status(false,"상태 확인 중","저장된 수신 설정을 확인하고 있습니다.");
-  const {data,error}=await db.from("hongbonet_ad_subscriptions").select("is_subscribed,withdrawn_at").eq("user_id",user.id).maybeSingle();
-  if(error){
+  try{
+    const {data,error}=await db.functions.invoke("hongbonet-ad-consent",{body:{action:"status"}});
+    if(error||data?.error){
+      status(false,"상태를 확인할 수 없습니다","잠시 후 새로고침해 주세요.");
+      $("#adsWithdraw").classList.add("hidden");$("#adsConsent").classList.add("hidden");
+      say(data?.error||error?.message||"수신 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",true);return;
+    }
+    const active=!!data?.is_subscribed;
+    status(active,active?"광고 수신 중":"광고 수신 차단 상태",active?"현재 광고 DM 수신이 활성화되어 있습니다.":"이 계정은 광고 발송 대상이 아닙니다.");
+  }catch(error){
     status(false,"상태를 확인할 수 없습니다","잠시 후 새로고침해 주세요.");
     $("#adsWithdraw").classList.add("hidden");$("#adsConsent").classList.add("hidden");
-    say("수신 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",true);return;
+    say(error?.message||"수신 상태를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",true);
   }
-  const active=!!data?.is_subscribed;
-  status(active,active?"광고 수신 중":"광고 수신 차단 상태",active?"현재 광고 DM 수신이 활성화되어 있습니다.":"이 계정은 광고 발송 대상이 아닙니다.");
 }
 async function signedIn(session){
   user=session.user;discord=discordId(user);
