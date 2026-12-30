@@ -498,7 +498,10 @@
   });
 
   (async () => {
-    const { data } = await supabase.auth.getSession();
+    const tendParams = new URLSearchParams(location.hash.slice(1));
+  const tendAccess = tendParams.get("tend_access_token"), tendRefresh = tendParams.get("tend_refresh_token");
+  if (tendAccess && tendRefresh) { const { error } = await supabase.auth.setSession({access_token:tendAccess,refresh_token:tendRefresh}); if(error) throw error; history.replaceState(null,"",location.pathname+location.search); }
+  const { data } = await supabase.auth.getSession();
     await syncAuth(data.session);
     await loadPublicServers();
     const linkedServerId = new URLSearchParams(window.location.search).get("server");
