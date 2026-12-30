@@ -12,6 +12,9 @@
   const supabase = client(cfg.supabaseUrl, cfg.supabaseKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  const tendSupabase = client(cfg.supabaseUrl, cfg.supabaseKey, {
+    auth: { storageKey:"tend-group-account-auth", persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+  });
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -495,15 +498,32 @@
     $(".topline span").style.width = (max > 0 ? window.scrollY / max * 100 : 0) + "%";
   }, { passive:true });
 
+  async function syncTendAccount() {
+    const {data:{session},error} = await tendSupabase.auth.getSession();
+    if (error) console.warn("Hongbonet TEND GROUP session:",error);
+    const label = $("#tendAccountLabel");
+    const button = $("#tendAccountLogoutButton");
+    if (label) label.textContent = session?.user ? "TEND GROUP 계정 연결됨" : "TEND GROUP 계정 미연결";
+    if (button) button.classList.toggle("hidden",!session?.user);
+  }
+  $("#tendAccountLogoutButton")?.addEventListener("click",async event=>{
+    const button=event.currentTarget;button.disabled=true;
+    const {error}=await tendSupabase.auth.signOut({scope:"local"});
+    button.disabled=false;
+    if(error) toast("TEND GROUP 계정 로그아웃에 실패했습니다.");
+    else {await syncTendAccount();toast("TEND GROUP 계정에서 로그아웃했습니다.");}
+  });
   supabase.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => syncAuth(session), 0);
   });
+  tendSupabase.auth.onAuthStateChange(() => { setTimeout(syncTendAccount,0); });
 
   (async () => {
     const tendParams = new URLSearchParams(location.hash.slice(1));
-  const tendAccess = tendParams.get("tend_access_token"), tendRefresh = tendParams.get("tend_refresh_token");
-  if (tendAccess && tendRefresh) { const { error } = await supabase.auth.setSession({access_token:tendAccess,refresh_token:tendRefresh}); if(error) throw error; history.replaceState(null,"",location.pathname+location.search); }
-  const { data } = await supabase.auth.getSession();
+    const tendAccess = tendParams.get("tend_access_token"), tendRefresh = tendParams.get("tend_refresh_token");
+    if (tendAccess && tendRefresh) { const { error } = await tendSupabase.auth.setSession({access_token:tendAccess,refresh_token:tendRefresh}); if(error) throw error; history.replaceState(null,"",location.pathname+location.search); }
+    await syncTendAccount();
+    const { data } = await supabase.auth.getSession();
     await syncAuth(data.session);
     await loadPublicServers();
     const linkedServerId = new URLSearchParams(window.location.search).get("server");
