@@ -170,9 +170,9 @@
     if (error) toast("Discord 로그인에 실패했습니다: " + error.message);
   }
   async function logout() {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope:"local" });
     if (error) toast(error.message);
-    else toast("로그아웃했습니다.");
+    else { await syncAuth(null); toast("로그아웃했습니다."); }
   }
   function currentDisplayName() {
     const meta = state.user?.user_metadata || {};
@@ -197,8 +197,10 @@
     state.user = session?.user || null;
     const loginButton = $("#loginButton");
     const userChip = $("#userChip");
+    const logoutButton = $("#logoutButton");
     if (loginButton) loginButton.classList.toggle("hidden", !!state.user);
     if (userChip) userChip.classList.toggle("hidden", !state.user);
+    if (logoutButton) logoutButton.classList.toggle("hidden", !state.user);
     if (state.user) {
       const userName = $("#userName");
       if (userName) userName.textContent = currentDisplayName();
