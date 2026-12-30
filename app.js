@@ -197,7 +197,7 @@
     state.user = session?.user || null;
     const loginButton = $("#loginButton");
     const userChip = $("#userChip");
-    const logoutButton = $("#logoutButton");
+    const logoutButton = $("#headerLogoutButton");
     if (loginButton) loginButton.classList.toggle("hidden", !!state.user);
     if (userChip) userChip.classList.toggle("hidden", !state.user);
     if (logoutButton) logoutButton.classList.toggle("hidden", !state.user);
@@ -448,7 +448,7 @@
     if (target.id === "mobileMenu") { $(".main-nav")?.classList.toggle("open"); return; }
     if (target.dataset.close) return closeModal(target.dataset.close);
     if (target.id === "loadGuilds") return fetchManageableGuilds();
-    if (target.id === "logoutButton") return logout();
+    if (target.id === "logoutButton" || target.id === "headerLogoutButton") return logout();
     if (target.id === "copyUserId") { await navigator.clipboard.writeText(state.user.id); return toast("계정 ID를 복사했습니다."); }
     if (target.dataset.openDetail) return openDetail(target.dataset.openDetail);
     if (target.dataset.edit) { const server = state.myServers.find(item => item.id === target.dataset.edit); if (server) openRegisterModal(server); return; }
