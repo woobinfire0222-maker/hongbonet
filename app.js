@@ -20,7 +20,7 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const state = { user: null, session: null, servers: [], myServers: [], selectedCategory: "전체", query: "", sort: "recent", guilds: [], editingId: null, reportServerId: null, admin: false };
+  const state = { user: null, session: null, discordSession: null, servers: [], myServers: [], selectedCategory: "전체", query: "", sort: "recent", guilds: [], editingId: null, reportServerId: null, admin: false };
   const categories = ["친목","게임","개발·기술","창작","학습","음악","팬덤","홍보·정보","기타"];
   const columns = "id,discord_guild_id,owner_user_id,guild_name,guild_icon,short_description,description,invite_url,banner_url,category,tags,member_count,bot_in_server,status,is_public,review_note,bump_count,last_bump_at,created_at,updated_at";
   let toastTimer;
@@ -197,7 +197,8 @@
     }
     return "";
   }
-  async function syncAuth(session) {
+  async function syncAuth(session, source = "discord") {
+    if (source === "discord") state.discordSession = session?.user ? session : null;
     const {data:{session:tendSession}} = await tendSupabase.auth.getSession();
     const activeSession = tendSession?.user ? tendSession : session;
     activeAuthType = tendSession?.user ? "tend" : "discord";
@@ -284,7 +285,7 @@
   }
   async function fetchManageableGuilds() {
     const session = state.session;
-    if (!session?.provider_token) {
+    if (!state.discordSession?.provider_token) {
       await loginWithDiscord();
       return;
     }
@@ -292,7 +293,7 @@
     setButtonLoading(button, true, "서버 목록 불러오기");
     try {
       const response = await fetch("https://discord.com/api/users/@me/guilds", {
-        headers: { Authorization: "Bearer " + session.provider_token }
+        headers: { Authorization: "Bearer " + state.discordSession.provider_token }
       });
       if (!response.ok) {
         if (response.status === 401 || response.status === 403) throw new Error("Discord 인증이 만료되었습니다. 다시 로그인해 주세요.");
@@ -389,14 +390,14 @@
           .update({ short_description:short, description, invite_url:invite, banner_url:banner, category, tags })
           .eq("id", existing.id).select("id").single();
       } else {
-        if (!state.session?.provider_token) {
+        if (!state.discordSession?.provider_token) {
           errorBox.textContent = "서버 권한을 다시 확인해야 합니다. Discord 로그인을 새로 진행해 주세요.";
           await loginWithDiscord();
           return;
         }
         result = await dataClient.functions.invoke("hongbonet-register", {
           body: payload,
-          headers: { "x-discord-provider-token": state.session.provider_token }
+          headers: { "x-discord-provider-token": state.discordSession.provider_token }
         });
         if (result.data?.error) throw new Error(result.data.error);
         if (result.error) throw result.error;
@@ -520,12 +521,12 @@
     else {await syncTendAccount();toast("TEND 로그아웃 완료");}
   });
   supabase.auth.onAuthStateChange((_event, session) => {
-    setTimeout(() => syncAuth(session), 0);
+    setTimeout(() => syncAuth(session, "discord"), 0);
   });
   tendSupabase.auth.onAuthStateChange(() => {
     setTimeout(async () => {
       const {data:{session}} = await supabase.auth.getSession();
-      await syncAuth(session);
+      await syncAuth(session, "tend");
     }, 0);
   });
   tendSupabase.auth.onAuthStateChange(() => { setTimeout(syncTendAccount,0); });
@@ -569,7 +570,7 @@
     }
     await syncTendAccount();
     const { data } = await supabase.auth.getSession();
-    await syncAuth(data.session);
+    await syncAuth(data.session, "discord");
     await loadPublicServers();
     const linkedServerId = new URLSearchParams(window.location.search).get("server");
     if (linkedServerId) openDetail(linkedServerId);
