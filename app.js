@@ -177,7 +177,7 @@
   async function logout() {
     const { error } = await dataClient.auth.signOut({ scope:"local" });
     if (error) toast(error.message);
-    else { await syncAuth(null); toast("로그아웃했습니다."); }
+    else { await syncAuth(null, activeAuthType === "tend" ? "tend" : "discord"); toast("로그아웃했습니다."); }
   }
   function currentDisplayName() {
     const meta = state.user?.user_metadata || {};
@@ -286,6 +286,7 @@
   async function fetchManageableGuilds() {
     const session = state.session;
     if (!state.discordSession?.provider_token) {
+      toast("Discord 서버 목록을 불러오려면 Discord 연결이 필요합니다.");
       await loginWithDiscord();
       return;
     }
