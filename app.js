@@ -509,15 +509,15 @@
     if (error) console.warn("Hongbonet TEND GROUP session:",error);
     const label = $("#tendAccountLabel");
     const button = $("#tendAccountLogoutButton");
-    if (label) label.textContent = session?.user ? "TEND GROUP 계정 연결됨" : "TEND GROUP 계정 미연결";
+    if (label) label.textContent = session?.user ? "TEND 연결됨" : "TEND 미연결";
     if (button) button.classList.toggle("hidden",!session?.user);
   }
   $("#tendAccountLogoutButton")?.addEventListener("click",async event=>{
     const button=event.currentTarget;button.disabled=true;
     const {error}=await tendSupabase.auth.signOut({scope:"local"});
     button.disabled=false;
-    if(error) toast("TEND GROUP 계정 로그아웃에 실패했습니다.");
-    else {await syncTendAccount();toast("TEND GROUP 계정에서 로그아웃했습니다.");}
+    if(error) toast("TEND 로그아웃에 실패했습니다.");
+    else {await syncTendAccount();toast("TEND 로그아웃 완료");}
   });
   supabase.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => syncAuth(session), 0);
@@ -537,7 +537,7 @@
     const modal=document.createElement("div");
     modal.id="unified-login-chooser";
     modal.hidden=true;
-    modal.innerHTML='<div class="ulc-backdrop" data-ulc-close></div><section class="ulc-dialog" role="dialog" aria-modal="true" aria-labelledby="ulc-title"><button class="ulc-close" type="button" data-ulc-close aria-label="닫기">×</button><div class="ulc-brand">ACCOUNT</div><h2 id="ulc-title">로그인 방식 선택</h2><p>사용할 계정을 선택해 주세요.</p><button type="button" class="ulc-option" data-ulc-tend><span class="ulc-icon">T</span><span><b>TEND GROUP 계정</b><small>TEND GROUP 계정으로 로그인</small></span><span>→</span></button><button type="button" class="ulc-option" data-ulc-discord><span class="ulc-icon ulc-discord">◉</span><span><b>Discord 계정</b><small>Discord 계정으로 로그인</small></span><span>→</span></button></section>';
+    modal.innerHTML='<div class="ulc-backdrop" data-ulc-close></div><section class="ulc-dialog" role="dialog" aria-modal="true" aria-labelledby="ulc-title"><button class="ulc-close" type="button" data-ulc-close aria-label="닫기">×</button><div class="ulc-brand">ACCOUNT</div><h2 id="ulc-title">로그인 방식 선택</h2><p>로그인할 계정을 선택하세요.</p><button type="button" class="ulc-option" data-ulc-tend><span class="ulc-icon">T</span><span><b>TEND GROUP 계정</b><small>TEND 계정으로 로그인</small></span><span>→</span></button><button type="button" class="ulc-option" data-ulc-discord><span class="ulc-icon ulc-discord">◉</span><span><b>Discord 계정</b><small>Discord로 로그인</small></span><span>→</span></button></section>';
     const style=document.createElement("style");
     style.textContent='#unified-login-chooser[hidden]{display:none!important}#unified-login-chooser{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;font-family:inherit}.ulc-backdrop{position:absolute;inset:0;background:rgba(12,15,20,.62);backdrop-filter:blur(5px)}.ulc-dialog{position:relative;width:min(420px,calc(100% - 36px));padding:30px;border-radius:22px;background:#fff;color:#17191d;box-shadow:0 24px 80px #0003}.ulc-close{position:absolute;right:16px;top:12px;border:0;background:transparent;font-size:28px;color:#777;cursor:pointer}.ulc-brand{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#777}.ulc-dialog h2{font-size:24px;margin:12px 0 6px}.ulc-dialog>p{color:#737780;font-size:14px;margin:0 0 22px}.ulc-option{display:flex;align-items:center;gap:13px;width:100%;padding:15px;border:1px solid #e7e8eb;border-radius:14px;background:#fff;color:#17191d;text-align:left;margin-top:10px;cursor:pointer}.ulc-option:hover{background:#f7f8fa;border-color:#c9cbd0}.ulc-option>span:nth-child(2){flex:1}.ulc-option b,.ulc-option small{display:block}.ulc-option small{font-size:12px;color:#777;margin-top:4px}.ulc-option>span:last-child{font-size:20px;color:#888}.ulc-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#202124;color:#fff;font-weight:800}.ulc-discord{background:#5865f2}';
     document.head.append(style);document.body.append(modal);
