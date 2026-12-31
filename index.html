@@ -19,7 +19,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
   <script src="./config.js"></script>
   <script src="./app.js?v=auth-separation-20261231" defer></script>
-</head>
+<style>
+/* Compact account controls */
+.header-actions{gap:8px;min-width:0;flex-wrap:wrap;justify-content:flex-end}.header-actions .text-button{white-space:nowrap}.user-chip{max-width:150px;min-width:0}.user-chip span{display:block;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tendAccountLabel{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tendAccountLogoutButton,#headerLogoutButton{font-size:10px!important;padding:7px 9px;border-radius:8px;white-space:nowrap}@media(max-width:720px){.site-header{gap:8px}.header-actions{gap:6px}.header-actions .text-button{display:none!important}.header-actions>.button{font-size:10px;padding:0 10px}.user-chip{display:flex;max-width:38px;padding:0}.user-chip span{display:none}#tendAccountLabel{display:none!important}#tendAccountLogoutButton,#headerLogoutButton{display:none!important}}
+</style></head>
 <body>
   <div class="topline"><span></span></div>
   <header class="site-header">
@@ -39,8 +42,8 @@
         <img id="userAvatar" alt="">
         <span id="userName">계정</span>
       </button>
-      <span id="tendAccountLabel" class="text-button" style="font-size:11px;opacity:.7;margin-left:8px">TEND GROUP 계정 미연결</span>
-      <button class="text-button hidden" id="tendAccountLogoutButton" type="button" style="margin-left:8px">TEND 계정 로그아웃</button>
+      <span id="tendAccountLabel" class="text-button" style="font-size:11px;opacity:.7;margin-left:8px">TEND 미연결</span>
+      <button class="text-button hidden" id="tendAccountLogoutButton" type="button" style="margin-left:8px">TEND 로그아웃</button>
       <button class="text-button hidden" id="headerLogoutButton" type="button" style="margin-left:8px">Discord 로그아웃</button>
       <button class="button button-dark button-small" id="openRegister">서버 등록 <span>↗</span></button>
       <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기"><span></span><span></span></button>
