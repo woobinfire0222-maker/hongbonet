@@ -139,7 +139,7 @@
 
   async function refreshVisibleServerStats(servers) {
     const ids = [...new Set((servers || []).filter(server => server.discord_guild_id).map(server => String(server.discord_guild_id)))].slice(0, 80);
-    const { data, error } = await supabase.functions.invoke("hongbonet-refresh-stats", { body: { guild_ids: ids } });
+    const { data, error } = await dataClient.functions.invoke("hongbonet-refresh-stats", { body: { guild_ids: ids } });
     if (error) {
       console.warn("서버 인원수 갱신 실패:", error);
       return;
@@ -306,7 +306,7 @@
         } catch { return guild.owner === true; }
       });
       const candidateIds = manageable.map(guild => String(guild.id)).filter(id => /^\d{17,20}$/.test(id)).slice(0, 100);
-      const { data: botCheck, error: botCheckError } = await supabase.functions.invoke("hongbonet-refresh-stats", {
+      const { data: botCheck, error: botCheckError } = await dataClient.functions.invoke("hongbonet-refresh-stats", {
         body: { guild_ids: [], candidate_guild_ids: candidateIds }
       });
       if (botCheckError || !Array.isArray(botCheck?.bot_guild_ids)) {
@@ -394,7 +394,7 @@
           await loginWithDiscord();
           return;
         }
-        result = await supabase.functions.invoke("hongbonet-register", {
+        result = await dataClient.functions.invoke("hongbonet-register", {
           body: payload,
           headers: { "x-discord-provider-token": state.session.provider_token }
         });
