@@ -296,3 +296,7 @@ a{color:inherit;text-decoration:none}
 
 /* Compact login and account header */
 .header-actions{gap:8px;min-width:0;flex-wrap:wrap;justify-content:flex-end}.user-chip{min-width:0;max-width:150px}.user-chip span{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tendAccountLabel{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tendAccountLogoutButton,#headerLogoutButton{font-size:10px;padding:7px 9px;white-space:nowrap}@media(max-width:720px){.header-actions{gap:6px}.header-actions .text-button{display:none!important}.user-chip{display:flex;max-width:38px;padding:0}.user-chip span,#tendAccountLabel,#tendAccountLogoutButton,#headerLogoutButton{display:none!important}}
+
+
+/* Unified login chooser: compact, responsive text */
+.ulc-dialog{box-sizing:border-box;width:min(100% - 28px,390px);padding:25px 22px;border-radius:20px}.ulc-dialog h2{font-size:clamp(20px,5vw,24px);line-height:1.2;letter-spacing:-.04em}.ulc-dialog>p{font-size:12px;line-height:1.5;margin:7px 0 18px}.ulc-option{width:100%;min-width:0;gap:10px;padding:12px}.ulc-option>span:nth-child(2){min-width:0;flex:1}.ulc-option b,.ulc-option small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ulc-option b{font-size:13px}.ulc-option small{font-size:10px;margin-top:3px}@media(max-width:420px){.ulc-dialog{padding:22px 17px}.ulc-option{padding:11px 9px}.ulc-option b{font-size:12px}.ulc-option small{font-size:9px}}
