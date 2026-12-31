@@ -15,6 +15,8 @@
   const tendSupabase = client(cfg.supabaseUrl, cfg.supabaseKey, {
     auth: { storageKey:"tend-group-account-auth", persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
   });
+  let dataClient = supabase;
+  let activeAuthType = "discord";
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -119,7 +121,7 @@
   }
   async function loadPublicServers() {
     $("#resultsState").textContent = "서버 목록을 불러오는 중";
-    const { data, error } = await supabase.from("hongbonet_servers")
+    const { data, error } = await dataClient.from("hongbonet_servers")
       .select("id,discord_guild_id,guild_name,guild_icon,short_description,description,invite_url,banner_url,category,tags,member_count,bot_in_server,bump_count,last_bump_at,created_at")
       .eq("status", "approved").eq("is_public", true).eq("bot_in_server", true)
       .order("last_bump_at", { ascending:false, nullsFirst:false })
@@ -173,14 +175,14 @@
     if (error) toast("Discord 로그인에 실패했습니다: " + error.message);
   }
   async function logout() {
-    const { error } = await supabase.auth.signOut({ scope:"local" });
+    const { error } = await dataClient.auth.signOut({ scope:"local" });
     if (error) toast(error.message);
     else { await syncAuth(null); toast("로그아웃했습니다."); }
   }
   function currentDisplayName() {
     const meta = state.user?.user_metadata || {};
     const identityData = (state.user?.identities || []).find(item => item.provider === "discord")?.identity_data || {};
-    return meta.global_name || meta.full_name || meta.name || meta.preferred_username || identityData.global_name || identityData.username || "Discord 사용자";
+    return meta.global_name || meta.full_name || meta.name || meta.preferred_username || identityData.global_name || identityData.username || state.user?.email || "TEND GROUP 사용자";
   }
   function currentAvatar() {
     const meta = state.user?.user_metadata || {};
@@ -196,8 +198,12 @@
     return "";
   }
   async function syncAuth(session) {
-    state.session = session;
-    state.user = session?.user || null;
+    const {data:{session:tendSession}} = await tendSupabase.auth.getSession();
+    const activeSession = tendSession?.user ? tendSession : session;
+    activeAuthType = tendSession?.user ? "tend" : "discord";
+    dataClient = activeAuthType === "tend" ? tendSupabase : supabase;
+    state.session = activeSession;
+    state.user = activeSession?.user || null;
     const loginButton = $("#loginButton");
     const userChip = $("#userChip");
     const logoutButton = $("#headerLogoutButton");
@@ -225,7 +231,7 @@
     if (!state.user) return;
     const accountPanel = $("#accountPanel");
     if (!accountPanel) return;
-    const { data, error } = await supabase.from("hongbonet_servers").select(columns).eq("owner_user_id", state.user.id).order("created_at", { ascending:false });
+    const { data, error } = await dataClient.from("hongbonet_servers").select(columns).eq("owner_user_id", state.user.id).order("created_at", { ascending:false });
     if (error) {
       accountPanel.innerHTML = '<p class="account-error">내 서버 정보를 불러오지 못했습니다. 권한 설정을 확인해 주세요.</p>';
       console.error(error);
@@ -379,7 +385,7 @@
     try {
       let result;
       if (existing) {
-        result = await supabase.from("hongbonet_servers")
+        result = await dataClient.from("hongbonet_servers")
           .update({ short_description:short, description, invite_url:invite, banner_url:banner, category, tags })
           .eq("id", existing.id).select("id").single();
       } else {
@@ -409,7 +415,7 @@
     }
   }
   async function bumpServer(id) {
-    const { error } = await supabase.from("hongbonet_bump_events").insert({
+    const { error } = await dataClient.from("hongbonet_bump_events").insert({
       server_id:id,
       user_id:state.user.id
     });
@@ -424,14 +430,14 @@
   async function toggleVisibility(id) {
     const server = state.myServers.find(item => item.id === id);
     if (!server) return;
-    const { error } = await supabase.from("hongbonet_servers").update({ is_public:!server.is_public }).eq("id",id);
+    const { error } = await dataClient.from("hongbonet_servers").update({ is_public:!server.is_public }).eq("id",id);
     if (error) { toast(error.message); return; }
     toast(server.is_public ? "서버를 비공개로 전환했습니다." : "서버를 공개했습니다.");
     await loadAccountArea(); await loadPublicServers();
   }
   async function deleteServer(id) {
     if (!confirm("홍보넷에서 이 서버 등록 정보를 삭제할까요?")) return;
-    const { error } = await supabase.from("hongbonet_servers").delete().eq("id",id);
+    const { error } = await dataClient.from("hongbonet_servers").delete().eq("id",id);
     if (error) { toast(error.message); return; }
     toast("등록 정보를 삭제했습니다."); await loadAccountArea();
   }
@@ -476,7 +482,7 @@
     const server = state.servers.find(item => item.id === state.reportServerId);
     if (!server) { $("#reportError").textContent = "신고할 서버 정보를 찾을 수 없습니다."; return; }
     const button = $("#reportSubmit"); button.disabled = true; $("#reportError").textContent = "";
-    const { error } = await supabase.from("hongbonet_server_reports").insert({
+    const { error } = await dataClient.from("hongbonet_server_reports").insert({
       server_id:server.id, server_name:server.guild_name, discord_guild_id:server.discord_guild_id,
       reporter_user_id:state.user.id, reason:$("#reportReason").value, details:cleanText($("#reportDetails").value)
     });
@@ -515,6 +521,12 @@
   });
   supabase.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => syncAuth(session), 0);
+  });
+  tendSupabase.auth.onAuthStateChange(() => {
+    setTimeout(async () => {
+      const {data:{session}} = await supabase.auth.getSession();
+      await syncAuth(session);
+    }, 0);
   });
   tendSupabase.auth.onAuthStateChange(() => { setTimeout(syncTendAccount,0); });
 
