@@ -34,7 +34,7 @@
       <a href="#my-area">내 서버</a>
     </nav>
     <div class="header-actions">
-      <button class="text-button" id="loginButton">Discord 로그인</button><a class="text-button" href="https://tendsite.shop/account/?return=hongbonet" style="display:inline-flex;align-items:center;margin-left:10px">TEND GROUP 계정으로 로그인</a>
+      <button class="text-button" id="loginButton">로그인</button>
       <button class="user-chip hidden" id="userChip" type="button">
         <img id="userAvatar" alt="">
         <span id="userName">계정</span>
@@ -130,7 +130,7 @@
       <div class="section-kicker"><span>03</span> YOUR SPACE</div>
       <div class="my-heading"><h2>내 서버 관리</h2><p>등록한 서버의 공개 상태와 홍보 설정을 확인할 수 있습니다.</p></div>
       <div class="account-panel" id="accountPanel">
-        <div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">Discord 로그인</button></div>
+        <div class="account-logged-out"><div class="account-icon">↗</div><div><h3>로그인하고 서버를 관리하세요.</h3><p>Discord 계정으로 로그인하면 등록한 서버와 등록한 서버 정보를 관리할 수 있습니다.</p></div><button class="button button-primary" id="accountLogin">로그인</button></div>
       </div>
     </section>
   </main>
@@ -144,7 +144,7 @@
     <div class="modal modal-wide">
       <div class="modal-head"><div><span class="tiny-label">SERVER REGISTRATION</span><h2 id="registerTitle">서버 등록</h2></div><button class="modal-close" data-close="registerModal" aria-label="닫기">×</button></div>
       <div class="modal-intro">운영 중인 서버를 직접 등록하세요. 홍보넷 봇이 참여 중인 서버만 등록할 수 있으며, 등록 정보는 등록 즉시 공개됩니다.</div><div class="registration-dm-notice" role="note"><strong>중요 · 서버 구성원에게 DM이 발송됩니다.</strong><p>서버를 홍보넷에 등록하면 해당 서버의 구성원에게 홍보넷 및 참여 서버 관련 홍보 안내 메시지가 Discord DM으로 발송될 수 있습니다. 등록 전에 이 사실을 서버 구성원에게 안내해 주세요. DM 수신을 원하지 않는 구성원은 메시지에 안내된 수신 거부 절차를 이용할 수 있습니다.</p></div>
-      <div id="registerLoginGate" class="login-gate"><div class="gate-symbol">H</div><h3>Discord 로그인이 필요합니다.</h3><p>서버 소유자 또는 관리자 권한이 있는 계정으로 로그인해야 합니다.</p><button class="button button-primary" id="registerLogin">Discord로 계속하기 ↗</button></div>
+      <div id="registerLoginGate" class="login-gate"><div class="gate-symbol">H</div><h3>Discord 로그인이 필요합니다.</h3><p>서버 소유자 또는 관리자 권한이 있는 계정으로 로그인해야 합니다.</p><button class="button button-primary" id="registerLogin">로그인하고 계속하기 ↗</button></div>
       <form id="registerForm" class="registration-form hidden">
         <div class="form-section-title"><span>01</span> 등록할 서버</div>
         <div class="guild-picker"><div class="guild-picker-copy"><strong>관리 권한이 있는 서버</strong><span>홍보넷 봇이 참여 중인 서버만 등록할 수 있습니다.</span></div><button class="button button-outline button-small" type="button" id="loadGuilds">서버 목록 불러오기</button></div><div class="bot-invite-prompt"><span>아직 홍보넷 봇이 없다면 먼저 서버에 추가해 주세요.</span><a class="button button-quiet button-small hidden" id="inviteHongbonetBot" href="#" target="_blank" rel="noopener noreferrer">홍보넷 봇 추가하기 ↗</a><small id="botInviteLoading">봇 초대 링크를 불러오는 중입니다.</small></div>
