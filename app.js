@@ -521,7 +521,18 @@
   (async () => {
     const tendParams = new URLSearchParams(location.hash.slice(1));
     const tendAccess = tendParams.get("tend_access_token"), tendRefresh = tendParams.get("tend_refresh_token");
-    if (tendAccess && tendRefresh) { const { error } = await tendSupabase.auth.setSession({access_token:tendAccess,refresh_token:tendRefresh}); if(error) throw error; history.replaceState(null,"",location.pathname+location.search); }
+    if (tendAccess && tendRefresh) {
+      try {
+        const { error } = await tendSupabase.auth.setSession({access_token:tendAccess,refresh_token:tendRefresh});
+        if(error) throw error;
+        const {data:verified,error:verifyError}=await tendSupabase.auth.getUser();
+        if(verifyError||!verified?.user) throw verifyError||new Error("세션 확인 실패");
+        history.replaceState(null,"",location.pathname+location.search);
+      } catch(error) {
+        console.error("Hongbonet TEND GROUP handoff failed:",error);
+        toast("TEND GROUP 계정 연결에 실패했습니다. 다시 로그인해 주세요.");
+      }
+    }
     await syncTendAccount();
     const { data } = await supabase.auth.getSession();
     await syncAuth(data.session);
